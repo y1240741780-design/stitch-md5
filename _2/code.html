@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #050505;
+            color: #e5e2e1;
+            overflow-x: hidden;
+        }
+        .cyber-grid {
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 219, 231, 0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+        }
+        @keyframes scanline {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+        .glow-border-blue {
+            box-shadow: 0 0 8px rgba(0, 219, 231, 0.4);
+        }
+        .glow-border-pink {
+            box-shadow: 0 0 8px rgba(255, 0, 255, 0.4);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00dbe7;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#106f00",
+                        "on-tertiary-fixed": "#022100",
+                        "error": "#ffb4ab",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "surface-container-high": "#2a2a2a",
+                        "inverse-primary": "#00696f",
+                        "secondary-container": "#fe00fe",
+                        "primary-container": "#00f2ff",
+                        "surface": "#131313",
+                        "on-tertiary-fixed-variant": "#095300",
+                        "surface-container-highest": "#353534",
+                        "secondary-fixed": "#ffd7f5",
+                        "inverse-on-surface": "#313030",
+                        "on-background": "#e5e2e1",
+                        "on-error": "#690005",
+                        "on-primary-container": "#006a71",
+                        "inverse-surface": "#e5e2e1",
+                        "tertiary-fixed-dim": "#2ae500",
+                        "tertiary-container": "#34fc0d",
+                        "surface-container-low": "#1c1b1b",
+                        "on-secondary-fixed-variant": "#810081",
+                        "on-secondary": "#5b005b",
+                        "on-error-container": "#ffdad6",
+                        "surface-dim": "#131313",
+                        "primary-fixed": "#74f5ff",
+                        "on-primary-fixed-variant": "#004f54",
+                        "on-secondary-container": "#500050",
+                        "on-surface-variant": "#b9cacb",
+                        "primary": "#e1fdff",
+                        "on-surface": "#e5e2e1",
+                        "tertiary-fixed": "#79ff5b",
+                        "outline-variant": "#3a494b",
+                        "tertiary": "#e4ffd6",
+                        "background": "#131313",
+                        "on-secondary-fixed": "#380038",
+                        "secondary": "#ffabf3",
+                        "on-primary": "#00363a",
+                        "on-primary-fixed": "#002022",
+                        "surface-bright": "#3a3939",
+                        "primary-fixed-dim": "#00dbe7",
+                        "surface-tint": "#00dbe7",
+                        "outline": "#849495",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-tertiary": "#053900",
+                        "surface-container": "#201f1f",
+                        "error-container": "#93000a",
+                        "surface-variant": "#353534"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-edge": "24px",
+                        "grid-size": "32px",
+                        "unit": "4px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "code-md": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "label-sm": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "code-md": ["14px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "900"}],
+                        "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "500"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="cyber-grid min-h-screen">
+<div class="scanline"></div>
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full flex flex-col z-50 h-screen w-64 border-r border-white/10 bg-surface/80 dark:bg-surface/80 backdrop-blur-xl shadow-[4px_0_24px_rgba(0,0,0,0.5)]">
+<div class="p-6">
+<div class="font-display-lg text-display-lg tracking-tighter text-primary-fixed-dim drop-shadow-[0_0_8px_rgba(0,219,231,0.6)] mb-2">NEURAL-OPT</div>
+<div class="font-code-md text-label-sm text-on-surface-variant opacity-60">V.2.0.4-SYS</div>
+</div>
+<div class="flex-1 px-2 space-y-1">
+<a class="text-on-surface-variant hover:text-primary-fixed px-4 py-3 flex items-center gap-3 transition-colors hover:bg-surface-container-highest/50 hover:backdrop-blur-md" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-body-md text-body-md">控制台</span>
+</a>
+<a class="bg-primary-container/20 text-primary-fixed border-l-4 border-primary-fixed-dim px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-body-md text-body-md">处理历史</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary-fixed px-4 py-3 flex items-center gap-3 transition-colors hover:bg-surface-container-highest/50 hover:backdrop-blur-md" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-body-md text-body-md">设置</span>
+</a>
+</div>
+<div class="p-4 border-t border-white/10">
+<button class="w-full bg-black border border-primary-fixed-dim text-primary-fixed-dim py-3 px-4 flex items-center justify-center gap-2 font-code-md hover:bg-primary-fixed-dim hover:text-black transition-all active:scale-95 duration-150 group">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+                新建任务
+            </button>
+</div>
+</nav>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-64 flex justify-between items-center px-margin-edge z-40 h-16 w-full border-b border-white/10 bg-surface/80 dark:bg-surface/80 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
+<div class="flex items-center gap-4">
+<div class="relative group">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline">search</span>
+<input class="bg-[#111] border-none focus:ring-1 focus:ring-secondary/50 text-code-md font-code-md py-1.5 pl-10 pr-4 w-64 text-on-surface" placeholder="搜索批次..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
+<span class="font-code-md text-code-md text-secondary">系统正常</span>
+</div>
+<div class="flex items-center gap-4 border-l border-white/10 pl-6">
+<button class="text-on-surface-variant hover:text-secondary-fixed-dim transition-colors">
+<span class="material-symbols-outlined">memory</span>
+</button>
+<button class="text-on-surface-variant hover:text-secondary-fixed-dim transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute -top-1 -right-1 w-2 h-2 bg-secondary rounded-full"></span>
+</button>
+<div class="w-8 h-8 rounded bg-surface-container-high border border-white/10 overflow-hidden">
+<img alt="User Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB36Vv9c8h7c2UfevgKhwQ7gL0CYlMgONaj_MMjzgWDmLTOqz_fgtIO_Vkik73M308baeAow4ca7ROKVmHmv4Y5HLYmgTHCgOSJG_ZEltwjpNVHE2znVs8bN5w42Y0uDHszUAFgvbECAKxo47sHed_jV0Li7AK4gATZFmAMrZnEBEV5M1DStiOKWmgoXZ62H3P39fc-jy2rhaAq4m8KV_NgwZRolW8q4F5D_tRe7_ENukXVM9pqrZLVb2egwORfQ7uzvzc_XB6HB9w"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Content Canvas -->
+<main class="ml-64 pt-16 p-margin-edge">
+<div class="max-w-7xl mx-auto space-y-8">
+<!-- Page Header -->
+<div class="flex items-end justify-between border-b border-white/5 pb-4">
+<div>
+<h1 class="font-display-lg text-headline-lg text-primary-fixed-dim italic font-black uppercase tracking-widest">
+                        Process_History
+                    </h1>
+<p class="font-code-md text-code-md text-on-surface-variant">NODE: CN-EAST-2 // CLUSTER: MEDIA-X-09</p>
+</div>
+<div class="flex gap-2">
+<div class="px-3 py-1 bg-surface-container-low border-l-2 border-primary-fixed-dim font-code-md text-label-sm">Uptime: 142h 12m</div>
+<div class="px-3 py-1 bg-surface-container-low border-l-2 border-secondary font-code-md text-label-sm">Active Threads: 64</div>
+</div>
+</div>
+<!-- Main Table Section -->
+<div class="glass-panel overflow-hidden relative">
+<div class="absolute top-0 right-0 p-2 font-code-md text-xs text-white/20">MOD-HST-001</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-highest/30 border-b border-white/10">
+<th class="px-6 py-4 font-code-md text-secondary-fixed-dim uppercase tracking-wider text-sm">Batch Name / ID</th>
+<th class="px-6 py-4 font-code-md text-secondary-fixed-dim uppercase tracking-wider text-sm">Execution Date</th>
+<th class="px-6 py-4 font-code-md text-secondary-fixed-dim uppercase tracking-wider text-sm">Files Count</th>
+<th class="px-6 py-4 font-code-md text-secondary-fixed-dim uppercase tracking-wider text-sm">Output Size</th>
+<th class="px-6 py-4 font-code-md text-secondary-fixed-dim uppercase tracking-wider text-sm">Status</th>
+<th class="px-6 py-4 font-code-md text-secondary-fixed-dim uppercase tracking-wider text-sm">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/5">
+<!-- Success Row -->
+<tr class="hover:bg-white/5 transition-colors group">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 bg-primary-fixed-dim glow-border-blue"></div>
+<div>
+<div class="font-code-md text-primary-fixed">CYBER_RENDER_X2</div>
+<div class="text-[10px] text-on-surface-variant font-mono">UUID: 8829-FF-X</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 font-code-md text-on-surface">2024-05-20 <span class="text-xs opacity-50">14:22:10</span></td>
+<td class="px-6 py-5 font-code-md text-on-surface">1,024 <span class="text-xs text-on-surface-variant">files</span></td>
+<td class="px-6 py-5 font-code-md text-on-surface">4.2 GB</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-tertiary-container/10 border border-tertiary-fixed-dim/30 text-tertiary-fixed-dim font-code-md text-xs flex items-center gap-1 w-fit">
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                        SUCCESS
+                                    </span>
+</td>
+<td class="px-6 py-5">
+<button class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined">download</span>
+</button>
+</td>
+</tr>
+<!-- Processing Row -->
+<tr class="hover:bg-white/5 transition-colors group">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 bg-secondary glow-border-pink"></div>
+<div>
+<div class="font-code-md text-secondary">NEURAL_UPSCALER_V3</div>
+<div class="text-[10px] text-on-surface-variant font-mono">UUID: 7741-AB-Z</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 font-code-md text-on-surface">2024-05-20 <span class="text-xs opacity-50">15:01:45</span></td>
+<td class="px-6 py-5 font-code-md text-on-surface">512 <span class="text-xs text-on-surface-variant">files</span></td>
+<td class="px-6 py-5">
+<div class="w-24 h-1 bg-surface-container-highest flex">
+<div class="h-full bg-secondary glow-border-pink" style="width: 65%;"></div>
+</div>
+</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-secondary-container/10 border border-secondary/30 text-secondary font-code-md text-xs flex items-center gap-1 w-fit animate-pulse">
+<span class="material-symbols-outlined text-xs spin">sync</span>
+                                        PROCESSING
+                                    </span>
+</td>
+<td class="px-6 py-5 text-on-surface-variant">
+<span class="text-xs font-code-md">65% COMPLETED</span>
+</td>
+</tr>
+<!-- Success Row 2 -->
+<tr class="hover:bg-white/5 transition-colors group">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 bg-primary-fixed-dim glow-border-blue"></div>
+<div>
+<div class="font-code-md text-primary-fixed">NIGHT_CITY_OPTIMIZE</div>
+<div class="text-[10px] text-on-surface-variant font-mono">UUID: 3312-DD-Y</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 font-code-md text-on-surface">2024-05-19 <span class="text-xs opacity-50">21:45:12</span></td>
+<td class="px-6 py-5 font-code-md text-on-surface">2,480 <span class="text-xs text-on-surface-variant">files</span></td>
+<td class="px-6 py-5 font-code-md text-on-surface">12.8 GB</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-tertiary-container/10 border border-tertiary-fixed-dim/30 text-tertiary-fixed-dim font-code-md text-xs flex items-center gap-1 w-fit">
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                        SUCCESS
+                                    </span>
+</td>
+<td class="px-6 py-5">
+<button class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined">download</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 bg-surface-container-low flex justify-between items-center border-t border-white/10">
+<div class="text-xs font-code-md text-on-surface-variant uppercase">Page 01 of 24</div>
+<div class="flex gap-4">
+<button class="p-2 border border-white/10 hover:border-primary-fixed-dim hover:text-primary-fixed-dim transition-all active:scale-90">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="p-2 border border-white/10 hover:border-primary-fixed-dim hover:text-primary-fixed-dim transition-all active:scale-90">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+<!-- Stat 1 -->
+<div class="glass-panel p-6 relative group overflow-hidden">
+<div class="absolute -right-4 -bottom-4 opacity-5 pointer-events-none transform group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[120px]">folder_copy</span>
+</div>
+<div class="flex justify-between items-start mb-4">
+<span class="font-code-md text-label-sm text-on-surface-variant uppercase tracking-widest border-l-2 border-primary-fixed-dim pl-2">总处理文件</span>
+<span class="text-xs text-primary-fixed-dim font-code-md">METRIC_01</span>
+</div>
+<div class="text-display-lg font-headline-lg text-primary-fixed drop-shadow-[0_0_12px_rgba(0,219,231,0.3)]">
+                        12,482
+                    </div>
+<div class="mt-4 flex items-center gap-2 text-xs font-code-md text-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+                        +12% vs LAST CYCLE
+                    </div>
+</div>
+<!-- Stat 2 -->
+<div class="glass-panel p-6 relative group overflow-hidden border-secondary/20">
+<div class="absolute -right-4 -bottom-4 opacity-5 pointer-events-none transform group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[120px]">speed</span>
+</div>
+<div class="flex justify-between items-start mb-4">
+<span class="font-code-md text-label-sm text-on-surface-variant uppercase tracking-widest border-l-2 border-secondary pl-2">优化空间</span>
+<span class="text-xs text-secondary font-code-md">METRIC_02</span>
+</div>
+<div class="text-display-lg font-headline-lg text-secondary drop-shadow-[0_0_12px_rgba(255,0,255,0.3)]">
+                        42.5%
+                    </div>
+<div class="mt-4 flex items-center gap-2 text-xs font-code-md text-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-sm">verified</span>
+                        PEAK PERFORMANCE REACHED
+                    </div>
+</div>
+<!-- Stat 3 -->
+<div class="glass-panel p-6 relative group overflow-hidden border-outline-variant/50">
+<div class="absolute -right-4 -bottom-4 opacity-5 pointer-events-none transform group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[120px]">schedule</span>
+</div>
+<div class="flex justify-between items-start mb-4">
+<span class="font-code-md text-label-sm text-on-surface-variant uppercase tracking-widest border-l-2 border-white/30 pl-2">平均时间</span>
+<span class="text-xs text-on-surface-variant font-code-md">METRIC_03</span>
+</div>
+<div class="text-display-lg font-headline-lg text-on-surface">
+                        0.8s<span class="text-body-md opacity-50">/file</span>
+</div>
+<div class="mt-4 flex items-center gap-2 text-xs font-code-md text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">memory</span>
+                        LOAD BALANCED ACROSS 12 CORES
+                    </div>
+</div>
+</div>
+<!-- Visual Flare -->
+<div class="h-1 bg-gradient-to-r from-transparent via-primary-fixed-dim to-transparent opacity-20 w-full mt-12"></div>
+</div>
+</main>
+<style>
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spin {
+            animation: spin 2s linear infinite;
+        }
+    </style>
+<script>
+        // Micro-interactions for cyberpunk feel
+        document.querySelectorAll('tr').forEach(row => {
+            row.addEventListener('mouseenter', () => {
+                // Potential sound effect or glitch trigger
+            });
+        });
+
+        // Add random flickering to some elements
+        const flickerElements = document.querySelectorAll('.glow-border-blue, .glow-border-pink');
+        setInterval(() => {
+            const el = flickerElements[Math.floor(Math.random() * flickerElements.length)];
+            if(el) {
+                el.style.opacity = '0.7';
+                setTimeout(() => el.style.opacity = '1', 50);
+            }
+        }, 2000);
+    </script>
+</body></html>

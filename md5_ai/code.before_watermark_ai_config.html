@@ -1,0 +1,1870 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MD5 Studio - 媒体改写与 AI 文案</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --panel: rgba(10, 10, 10, 0.84);
+      --panel-strong: rgba(18, 18, 18, 0.94);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-strong: rgba(116, 245, 255, 0.44);
+      --text: #e5e2e1;
+      --muted: #9faeaf;
+      --blue: #00dbe7;
+      --blue-soft: rgba(0, 219, 231, 0.12);
+      --pink: #ffabf3;
+      --green: #2ae500;
+      --amber: #ffd166;
+      --red: #ff6b6b;
+      --black: #020202;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: var(--sans);
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 32px 32px;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined";
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-block;
+      text-transform: none;
+      letter-spacing: 0;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+      font-feature-settings: "liga";
+      -webkit-font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+      flex: 0 0 auto;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 18px;
+      border-right: 1px solid var(--line);
+      background: rgba(9, 9, 9, 0.9);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 6px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 29px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+      color: var(--blue);
+      text-shadow: 0 0 14px rgba(0, 219, 231, 0.45);
+    }
+
+    .brand-sub {
+      margin: 0;
+      color: var(--muted);
+      font: 500 11px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav-btn,
+    .ghost-btn,
+    .primary-btn,
+    .icon-btn,
+    .mini-btn {
+      border: 1px solid var(--line);
+      background: #080808;
+      color: var(--text);
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+    }
+
+    .nav-btn {
+      justify-content: flex-start;
+      width: 100%;
+      font: 600 13px/1 var(--sans);
+      color: var(--muted);
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .nav-btn.active {
+      color: var(--blue);
+      border-left: 3px solid var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .nav-btn:hover,
+    .ghost-btn:hover,
+    .mini-btn:hover,
+    .icon-btn:hover {
+      color: var(--blue);
+      border-color: var(--line-strong);
+      box-shadow: 0 0 12px rgba(0, 219, 231, 0.16);
+    }
+
+    .primary-btn {
+      border-color: var(--blue);
+      color: #001114;
+      background: var(--blue);
+      font-weight: 800;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 18px rgba(0, 219, 231, 0.32);
+    }
+
+    .danger-btn:hover {
+      color: var(--red);
+      border-color: rgba(255, 107, 107, 0.5);
+    }
+
+    .icon-btn {
+      width: 42px;
+      min-height: 42px;
+      padding: 0;
+    }
+
+    .mini-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: grid;
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .health {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font: 500 12px/1.2 var(--mono);
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(42, 229, 0, 0.8);
+    }
+
+    .main {
+      min-width: 0;
+      padding: 22px;
+    }
+
+    .topbar {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      padding: 13px 16px;
+      margin-bottom: 16px;
+    }
+
+    .top-title {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .top-title h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .top-title p {
+      margin: 0;
+      color: var(--muted);
+      font: 500 12px/1.2 var(--mono);
+    }
+
+    .top-metrics {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .metric {
+      min-width: 116px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font: 500 10px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      margin-top: 5px;
+      color: var(--blue);
+      font: 800 18px/1 var(--sans);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.65fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .panel-title h3 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .module-code {
+      color: rgba(255, 255, 255, 0.34);
+      font: 500 10px/1 var(--mono);
+      white-space: nowrap;
+    }
+
+    .drop-zone {
+      min-height: 266px;
+      margin: 14px;
+      border: 1px dashed rgba(0, 219, 231, 0.55);
+      background:
+        linear-gradient(90deg, rgba(0, 219, 231, 0.08), transparent 30%, rgba(255, 171, 243, 0.06)),
+        rgba(0, 0, 0, 0.26);
+      position: relative;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .drop-zone::before,
+    .drop-zone::after {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: var(--blue);
+      border-style: solid;
+      opacity: 0.8;
+    }
+
+    .drop-zone::before {
+      left: -1px;
+      top: -1px;
+      border-width: 2px 0 0 2px;
+    }
+
+    .drop-zone::after {
+      right: -1px;
+      bottom: -1px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .drop-zone.dragging {
+      border-color: var(--pink);
+      box-shadow: inset 0 0 26px rgba(255, 171, 243, 0.18), 0 0 22px rgba(255, 171, 243, 0.18);
+    }
+
+    .drop-inner {
+      width: min(620px, calc(100% - 28px));
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .drop-icon {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(0, 219, 231, 0.5);
+      background: rgba(0, 219, 231, 0.08);
+      box-shadow: 0 0 18px rgba(0, 219, 231, 0.22);
+    }
+
+    .drop-icon .material-symbols-outlined {
+      font-size: 38px;
+      color: var(--blue);
+    }
+
+    .drop-title {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    .drop-sub {
+      margin: 0;
+      color: var(--muted);
+      font: 500 12px/1.6 var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    .drop-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 14px 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .field label {
+      color: var(--muted);
+      font: 700 10px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #101010;
+      color: var(--text);
+      outline: none;
+      min-height: 40px;
+      padding: 0 10px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .textarea {
+      min-height: 126px;
+      padding: 10px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: rgba(0, 219, 231, 0.72);
+      box-shadow: 0 0 0 2px rgba(0, 219, 231, 0.12);
+    }
+
+    .queue-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .queue {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      min-height: 160px;
+    }
+
+    .empty {
+      min-height: 138px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      font: 600 13px/1.2 var(--mono);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .file-row {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.035);
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 12px;
+      align-items: center;
+      position: relative;
+    }
+
+    .file-row.selected {
+      border-color: rgba(0, 219, 231, 0.75);
+      box-shadow: 0 0 18px rgba(0, 219, 231, 0.14);
+      background: rgba(0, 219, 231, 0.055);
+    }
+
+    .thumb {
+      width: 52px;
+      height: 52px;
+      border: 1px solid var(--line);
+      background: #111;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .thumb img,
+    .thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb .material-symbols-outlined {
+      color: var(--blue);
+      font-size: 27px;
+    }
+
+    .file-main {
+      min-width: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .file-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-weight: 800;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      font: 700 10px/1 var(--mono);
+      padding: 5px 7px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .chip.done {
+      color: var(--green);
+      border-color: rgba(42, 229, 0, 0.35);
+      background: rgba(42, 229, 0, 0.08);
+    }
+
+    .chip.work {
+      color: var(--pink);
+      border-color: rgba(255, 171, 243, 0.32);
+      background: rgba(255, 171, 243, 0.08);
+    }
+
+    .chip.fail {
+      color: var(--red);
+      border-color: rgba(255, 107, 107, 0.42);
+      background: rgba(255, 107, 107, 0.08);
+    }
+
+    .hash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .hash-box {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .hash-label {
+      color: var(--muted);
+      font: 700 9px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .hash-value {
+      color: var(--text);
+      font: 500 11px/1.2 var(--mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hash-value.new {
+      color: var(--blue);
+    }
+
+    .progress-track {
+      height: 5px;
+      background: #080808;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(42, 229, 0, 0.5);
+      transition: width 180ms ease;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .preview-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .viewer {
+      min-height: 270px;
+      max-height: 380px;
+      border: 1px solid var(--line);
+      background: #070707;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .viewer img,
+    .viewer video {
+      width: 100%;
+      height: 100%;
+      max-height: 380px;
+      object-fit: contain;
+      background: #070707;
+    }
+
+    .viewer-empty {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      color: var(--muted);
+      font: 600 12px/1 var(--mono);
+    }
+
+    .viewer-empty .material-symbols-outlined {
+      font-size: 34px;
+      color: var(--blue);
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-box {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .detail-label {
+      color: var(--muted);
+      font: 700 10px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .detail-value {
+      margin-top: 7px;
+      font: 600 13px/1.35 var(--sans);
+      overflow-wrap: anywhere;
+    }
+
+    .ai-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .copy-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-line {
+      min-height: 18px;
+      color: var(--muted);
+      font: 600 11px/1.4 var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    .output {
+      min-height: 250px;
+      border: 1px solid var(--line);
+      background: #0b0b0b;
+      color: var(--text);
+      padding: 12px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      overflow: auto;
+    }
+
+    .api-box {
+      display: grid;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font: 700 11px/1 var(--mono);
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .switch input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--blue);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 20;
+      max-width: min(380px, calc(100vw - 36px));
+      border: 1px solid var(--line-strong);
+      background: rgba(0, 0, 0, 0.92);
+      color: var(--text);
+      padding: 12px 14px;
+      font: 600 13px/1.4 var(--sans);
+      box-shadow: 0 0 20px rgba(0, 219, 231, 0.22);
+      transform: translateY(120%);
+      transition: transform 180ms ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+        padding: 16px;
+      }
+
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .nav-btn {
+        justify-content: center;
+        padding: 0 8px;
+      }
+
+      .nav-btn span:last-child {
+        display: none;
+      }
+
+      .main {
+        padding: 14px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .top-metrics {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .metric {
+        flex: 1 1 132px;
+      }
+
+      .file-row {
+        grid-template-columns: 44px minmax(0, 1fr);
+      }
+
+      .thumb {
+        width: 44px;
+        height: 44px;
+      }
+
+      .row-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+
+      .hash-grid,
+      .details,
+      .ai-grid,
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1 class="brand-title">MD5 Studio</h1>
+        <p class="brand-sub">Media Mutation Console</p>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-btn active" type="button"><span class="material-symbols-outlined">dashboard</span><span>控制台</span></button>
+        <button class="nav-btn" type="button"><span class="material-symbols-outlined">history</span><span>处理记录</span></button>
+        <button class="nav-btn" type="button"><span class="material-symbols-outlined">settings</span><span>配置</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="primary-btn" id="sidePickBtn" type="button"><span class="material-symbols-outlined">add</span>新任务</button>
+        <div class="health"><span class="pulse"></span><span id="systemStatus">引擎待命</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-title">
+          <h2>图片 / 视频 MD5 改写</h2>
+          <p>HASH ENGINE: READY // COPY LAB: ONLINE</p>
+        </div>
+        <div class="top-metrics" aria-live="polite">
+          <div class="metric">
+            <div class="metric-label">文件</div>
+            <div class="metric-value" id="metricFiles">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">完成</div>
+            <div class="metric-value" id="metricDone">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">改写字节</div>
+            <div class="metric-value" id="metricBytes">128</div>
+          </div>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">upload_file</span>
+                <h3>媒体接入区</h3>
+              </div>
+              <span class="module-code">MOD-UPL-001</span>
+            </div>
+
+            <div class="drop-zone" id="dropZone">
+              <div class="drop-inner">
+                <div class="drop-icon"><span class="material-symbols-outlined">perm_media</span></div>
+                <div>
+                  <p class="drop-title">等待图片或视频文件</p>
+                  <p class="drop-sub">IMAGE / VIDEO HASH REWRITE</p>
+                </div>
+                <div class="drop-actions">
+                  <button class="primary-btn" id="pickBtn" type="button"><span class="material-symbols-outlined">folder_open</span>选择媒体</button>
+                  <button class="ghost-btn" id="processAllBtn" type="button"><span class="material-symbols-outlined">bolt</span>开始处理</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="options">
+              <div class="field">
+                <label for="saltSize">改写强度</label>
+                <select class="select" id="saltSize">
+                  <option value="32">32 bytes</option>
+                  <option value="128" selected>128 bytes</option>
+                  <option value="512">512 bytes</option>
+                  <option value="1024">1024 bytes</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="nameSuffix">文件后缀</label>
+                <input class="input" id="nameSuffix" value="_md5" maxlength="24">
+              </div>
+              <div class="field">
+                <label for="copyMood">默认文案风格</label>
+                <select class="select" id="copyMood">
+                  <option value="短视频爆款">短视频爆款</option>
+                  <option value="专业介绍">专业介绍</option>
+                  <option value="小红书种草">小红书种草</option>
+                  <option value="直播口播">直播口播</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="platform">默认平台</label>
+                <select class="select" id="platform">
+                  <option value="抖音">抖音</option>
+                  <option value="小红书">小红书</option>
+                  <option value="视频号">视频号</option>
+                  <option value="B站">B站</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">list_alt</span>
+                <h3>处理队列</h3>
+              </div>
+              <div class="queue-toolbar">
+                <button class="mini-btn" id="downloadAllBtn" type="button"><span class="material-symbols-outlined">download</span>全部下载</button>
+                <button class="mini-btn" id="copyHashesBtn" type="button"><span class="material-symbols-outlined">content_copy</span>复制 MD5</button>
+                <button class="mini-btn danger-btn" id="clearBtn" type="button"><span class="material-symbols-outlined">delete</span>清空</button>
+              </div>
+            </div>
+            <div class="queue" id="queue">
+              <div class="empty">等待媒体文件</div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="stack">
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">movie</span>
+                <h3>媒体预览</h3>
+              </div>
+              <span class="module-code">MOD-VIEW-002</span>
+            </div>
+            <div class="preview-body">
+              <div class="viewer" id="viewer">
+                <div class="viewer-empty"><span class="material-symbols-outlined">smart_display</span><span>未选择文件</span></div>
+              </div>
+              <div class="details">
+                <div class="detail-box">
+                  <div class="detail-label">文件名</div>
+                  <div class="detail-value" id="detailName">-</div>
+                </div>
+                <div class="detail-box">
+                  <div class="detail-label">大小 / 类型</div>
+                  <div class="detail-value" id="detailMeta">-</div>
+                </div>
+                <div class="detail-box">
+                  <div class="detail-label">原始 MD5</div>
+                  <div class="detail-value" id="detailOld">-</div>
+                </div>
+                <div class="detail-box">
+                  <div class="detail-label">新 MD5</div>
+                  <div class="detail-value" id="detailNew">-</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">auto_awesome</span>
+                <h3>AI 文案实验室</h3>
+              </div>
+              <span class="module-code">MOD-AI-003</span>
+            </div>
+            <div class="ai-body">
+              <div class="ai-grid">
+                <div class="field">
+                  <label for="aiStyle">风格</label>
+                  <select class="select" id="aiStyle">
+                    <option>短视频爆款</option>
+                    <option>专业介绍</option>
+                    <option>小红书种草</option>
+                    <option>直播口播</option>
+                    <option>简洁标题</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="aiPlatform">平台</label>
+                  <select class="select" id="aiPlatform">
+                    <option>抖音</option>
+                    <option>小红书</option>
+                    <option>视频号</option>
+                    <option>B站</option>
+                    <option>朋友圈</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="sellingPoints">卖点 / 关键词</label>
+                  <input class="input" id="sellingPoints" placeholder="新品、活动、教程、测评、探店">
+                </div>
+                <div class="field full">
+                  <label for="copyBrief">补充信息</label>
+                  <textarea class="textarea" id="copyBrief" placeholder="例如：视频内容、目标人群、语气、价格、优惠、发布时间"></textarea>
+                </div>
+              </div>
+
+              <div class="api-box">
+                <div class="toggle-row">
+                  <label class="switch"><input id="useApi" type="checkbox">使用 AI 接口</label>
+                  <button class="mini-btn" id="fillFromSelectedBtn" type="button"><span class="material-symbols-outlined">data_object</span>载入文件信息</button>
+                </div>
+                <div class="ai-grid" id="apiFields">
+                  <div class="field full">
+                    <label for="apiUrl">接口 URL</label>
+                    <input class="input" id="apiUrl" placeholder="https://api.example.com/v1/chat/completions">
+                  </div>
+                  <div class="field">
+                    <label for="apiModel">模型</label>
+                    <input class="input" id="apiModel" placeholder="model-name">
+                  </div>
+                  <div class="field">
+                    <label for="apiKey">API Key</label>
+                    <input class="input" id="apiKey" type="password" placeholder="sk-...">
+                  </div>
+                </div>
+              </div>
+
+              <div class="copy-actions">
+                <button class="primary-btn" id="generateCopyBtn" type="button"><span class="material-symbols-outlined">edit_note</span>生成文案</button>
+                <button class="ghost-btn" id="copyTextBtn" type="button"><span class="material-symbols-outlined">content_copy</span>复制文案</button>
+              </div>
+              <div class="status-line" id="copyStatus">COPY LAB READY</div>
+              <div class="output" id="copyOutput">选择处理完成的媒体后生成文案。</div>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const encoder = new TextEncoder();
+      const state = {
+        items: [],
+        selectedId: null,
+        running: false
+      };
+
+      const $ = (selector) => document.querySelector(selector);
+      const els = {
+        fileInput: $("#fileInput"),
+        pickBtn: $("#pickBtn"),
+        sidePickBtn: $("#sidePickBtn"),
+        processAllBtn: $("#processAllBtn"),
+        dropZone: $("#dropZone"),
+        queue: $("#queue"),
+        saltSize: $("#saltSize"),
+        nameSuffix: $("#nameSuffix"),
+        copyMood: $("#copyMood"),
+        platform: $("#platform"),
+        metricFiles: $("#metricFiles"),
+        metricDone: $("#metricDone"),
+        metricBytes: $("#metricBytes"),
+        systemStatus: $("#systemStatus"),
+        viewer: $("#viewer"),
+        detailName: $("#detailName"),
+        detailMeta: $("#detailMeta"),
+        detailOld: $("#detailOld"),
+        detailNew: $("#detailNew"),
+        downloadAllBtn: $("#downloadAllBtn"),
+        copyHashesBtn: $("#copyHashesBtn"),
+        clearBtn: $("#clearBtn"),
+        aiStyle: $("#aiStyle"),
+        aiPlatform: $("#aiPlatform"),
+        sellingPoints: $("#sellingPoints"),
+        copyBrief: $("#copyBrief"),
+        useApi: $("#useApi"),
+        apiUrl: $("#apiUrl"),
+        apiModel: $("#apiModel"),
+        apiKey: $("#apiKey"),
+        fillFromSelectedBtn: $("#fillFromSelectedBtn"),
+        generateCopyBtn: $("#generateCopyBtn"),
+        copyTextBtn: $("#copyTextBtn"),
+        copyStatus: $("#copyStatus"),
+        copyOutput: $("#copyOutput"),
+        toast: $("#toast")
+      };
+
+      class MD5 {
+        constructor() {
+          this.h0 = 0x67452301;
+          this.h1 = 0xefcdab89;
+          this.h2 = 0x98badcfe;
+          this.h3 = 0x10325476;
+          this.buffer = new Uint8Array(64);
+          this.bufferLength = 0;
+          this.bytesHashed = 0;
+          this.finished = false;
+        }
+
+        update(data) {
+          if (this.finished) {
+            throw new Error("MD5 digest already finished");
+          }
+          if (!(data instanceof Uint8Array)) {
+            data = new Uint8Array(data);
+          }
+          let position = 0;
+          const byteLength = data.length;
+          this.bytesHashed += byteLength;
+
+          if (this.bufferLength > 0) {
+            while (this.bufferLength < 64 && position < byteLength) {
+              this.buffer[this.bufferLength++] = data[position++];
+            }
+            if (this.bufferLength === 64) {
+              this.processBlock(this.buffer, 0);
+              this.bufferLength = 0;
+            }
+          }
+
+          while (position + 64 <= byteLength) {
+            this.processBlock(data, position);
+            position += 64;
+          }
+
+          while (position < byteLength) {
+            this.buffer[this.bufferLength++] = data[position++];
+          }
+          return this;
+        }
+
+        processBlock(chunk, offset) {
+          const M = new Uint32Array(16);
+          for (let i = 0; i < 16; i++) {
+            const j = offset + i * 4;
+            M[i] = (chunk[j]) | (chunk[j + 1] << 8) | (chunk[j + 2] << 16) | (chunk[j + 3] << 24);
+          }
+
+          let a = this.h0;
+          let b = this.h1;
+          let c = this.h2;
+          let d = this.h3;
+
+          for (let i = 0; i < 64; i++) {
+            let f;
+            let g;
+            if (i < 16) {
+              f = (b & c) | (~b & d);
+              g = i;
+            } else if (i < 32) {
+              f = (d & b) | (~d & c);
+              g = (5 * i + 1) & 15;
+            } else if (i < 48) {
+              f = b ^ c ^ d;
+              g = (3 * i + 5) & 15;
+            } else {
+              f = c ^ (b | ~d);
+              g = (7 * i) & 15;
+            }
+
+            const temp = d;
+            d = c;
+            c = b;
+            const sum = (a + f + MD5.K[i] + M[g]) | 0;
+            b = (b + MD5.rotateLeft(sum, MD5.S[i])) | 0;
+            a = temp;
+          }
+
+          this.h0 = (this.h0 + a) | 0;
+          this.h1 = (this.h1 + b) | 0;
+          this.h2 = (this.h2 + c) | 0;
+          this.h3 = (this.h3 + d) | 0;
+        }
+
+        digest() {
+          if (!this.finished) {
+            const bytesHashed = this.bytesHashed;
+            const bitLength = BigInt(bytesHashed) * 8n;
+            const padLength = (bytesHashed % 64 < 56) ? (56 - bytesHashed % 64) : (120 - bytesHashed % 64);
+            const padding = new Uint8Array(padLength + 8);
+            padding[0] = 0x80;
+            const view = new DataView(padding.buffer);
+            view.setUint32(padLength, Number(bitLength & 0xffffffffn), true);
+            view.setUint32(padLength + 4, Number((bitLength >> 32n) & 0xffffffffn), true);
+            this.update(padding);
+            this.finished = true;
+          }
+          return MD5.hex(this.h0) + MD5.hex(this.h1) + MD5.hex(this.h2) + MD5.hex(this.h3);
+        }
+
+        static rotateLeft(value, shift) {
+          return (value << shift) | (value >>> (32 - shift));
+        }
+
+        static hex(word) {
+          let result = "";
+          for (let i = 0; i < 4; i++) {
+            result += ((word >>> (i * 8)) & 0xff).toString(16).padStart(2, "0");
+          }
+          return result;
+        }
+      }
+
+      MD5.S = [
+        7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+        5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+        4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+        6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+      ];
+
+      MD5.K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0);
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char]));
+      }
+
+      function uid() {
+        if (crypto.randomUUID) {
+          return crypto.randomUUID();
+        }
+        return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function bytesToHex(bytes) {
+        return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) {
+          return "0 B";
+        }
+        const units = ["B", "KB", "MB", "GB", "TB"];
+        const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        const value = bytes / Math.pow(1024, index);
+        return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
+      }
+
+      function typeLabel(file) {
+        if (file.type.startsWith("video/")) return "VIDEO";
+        if (file.type.startsWith("image/")) return "IMAGE";
+        return "MEDIA";
+      }
+
+      function renameFile(name) {
+        const suffix = (els.nameSuffix.value || "_md5").replace(/[\\/:*?"<>|]/g, "").slice(0, 24) || "_md5";
+        const dot = name.lastIndexOf(".");
+        if (dot > 0) {
+          return `${name.slice(0, dot)}${suffix}${name.slice(dot)}`;
+        }
+        return `${name}${suffix}`;
+      }
+
+      async function updateMd5FromBlob(ctx, blob, onProgress, start, span) {
+        let loaded = 0;
+        if (blob.stream) {
+          const reader = blob.stream().getReader();
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            ctx.update(value);
+            loaded += value.length;
+            if (onProgress) {
+              onProgress(start + Math.min(1, loaded / Math.max(1, blob.size)) * span);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 0));
+          }
+        } else {
+          const data = new Uint8Array(await blob.arrayBuffer());
+          ctx.update(data);
+          if (onProgress) onProgress(start + span);
+        }
+      }
+
+      async function md5OfParts(parts, onProgress) {
+        const ctx = new MD5();
+        const total = parts.reduce((sum, part) => sum + (part instanceof Blob ? part.size : part.length), 0);
+        let loaded = 0;
+        for (const part of parts) {
+          if (part instanceof Blob) {
+            await updateMd5FromBlob(ctx, part, (partial) => {
+              const base = loaded / Math.max(1, total);
+              const weight = part.size / Math.max(1, total);
+              if (onProgress) onProgress(base + partial * weight);
+            }, 0, 1);
+            loaded += part.size;
+          } else {
+            ctx.update(part);
+            loaded += part.length;
+            if (onProgress) onProgress(loaded / Math.max(1, total));
+          }
+        }
+        return ctx.digest();
+      }
+
+      function makeMarker(item, salt) {
+        const saltPreview = bytesToHex(salt.slice(0, 12));
+        return encoder.encode(`\n--MD5-STUDIO:${Date.now()}:${item.id}:${saltPreview}:${item.file.name}--\n`);
+      }
+
+      function createItem(file) {
+        const isSupported = file.type.startsWith("image/") || file.type.startsWith("video/");
+        if (!isSupported) {
+          showToast(`已跳过：${file.name}`);
+          return null;
+        }
+        const previewUrl = URL.createObjectURL(file);
+        return {
+          id: uid(),
+          file,
+          previewUrl,
+          outputName: renameFile(file.name),
+          status: "pending",
+          progress: 0,
+          originalMd5: "",
+          newMd5: "",
+          changedBlob: null,
+          downloadUrl: "",
+          error: ""
+        };
+      }
+
+      function addFiles(files) {
+        const incoming = Array.from(files).map(createItem).filter(Boolean);
+        if (!incoming.length) return;
+        state.items.push(...incoming);
+        if (!state.selectedId) {
+          state.selectedId = incoming[0].id;
+        }
+        render();
+        processAll();
+      }
+
+      async function processItem(item) {
+        if (!item || item.status === "processing") return;
+        if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
+        item.status = "processing";
+        item.progress = 2;
+        item.error = "";
+        item.originalMd5 = "";
+        item.newMd5 = "";
+        item.changedBlob = null;
+        item.downloadUrl = "";
+        item.outputName = renameFile(item.file.name);
+        render();
+        updateSystemStatus();
+
+        try {
+          const saltLength = Number(els.saltSize.value || 128);
+          const salt = new Uint8Array(saltLength);
+          crypto.getRandomValues(salt);
+          const marker = makeMarker(item, salt);
+
+          item.originalMd5 = await md5OfParts([item.file], (ratio) => {
+            item.progress = Math.max(item.progress, Math.round(ratio * 44));
+            updateRow(item);
+          });
+
+          item.progress = 52;
+          updateRow(item);
+
+          const changedBlob = new Blob([item.file, marker, salt], { type: item.file.type || "application/octet-stream" });
+          item.newMd5 = await md5OfParts([item.file, marker, salt], (ratio) => {
+            item.progress = Math.max(item.progress, 52 + Math.round(ratio * 45));
+            updateRow(item);
+          });
+
+          item.changedBlob = changedBlob;
+          item.downloadUrl = URL.createObjectURL(changedBlob);
+          item.progress = 100;
+          item.status = "done";
+          if (state.selectedId === item.id) {
+            refreshDetails();
+          }
+        } catch (error) {
+          item.status = "error";
+          item.error = error.message || String(error);
+          item.progress = 0;
+        }
+        render();
+        updateSystemStatus();
+      }
+
+      async function processAll() {
+        if (state.running) return;
+        state.running = true;
+        updateSystemStatus();
+        const targets = state.items.filter((item) => item.status === "pending" || item.status === "error");
+        for (const item of targets) {
+          await processItem(item);
+        }
+        state.running = false;
+        updateSystemStatus();
+      }
+
+      function render() {
+        renderQueue();
+        refreshDetails();
+        refreshMetrics();
+      }
+
+      function renderQueue() {
+        if (!state.items.length) {
+          els.queue.innerHTML = '<div class="empty">等待媒体文件</div>';
+          return;
+        }
+
+        els.queue.innerHTML = state.items.map((item) => fileRowHtml(item)).join("");
+        els.queue.querySelectorAll(".file-row").forEach((row) => {
+          row.addEventListener("click", (event) => {
+            if (event.target.closest("button, a")) return;
+            selectItem(row.dataset.id);
+          });
+        });
+        els.queue.querySelectorAll("[data-action='download']").forEach((button) => {
+          button.addEventListener("click", () => downloadItem(button.dataset.id));
+        });
+        els.queue.querySelectorAll("[data-action='rerun']").forEach((button) => {
+          button.addEventListener("click", () => processItem(findItem(button.dataset.id)));
+        });
+        els.queue.querySelectorAll("[data-action='remove']").forEach((button) => {
+          button.addEventListener("click", () => removeItem(button.dataset.id));
+        });
+      }
+
+      function fileRowHtml(item) {
+        const selected = item.id === state.selectedId ? " selected" : "";
+        const chipClass = item.status === "done" ? "done" : item.status === "processing" ? "work" : item.status === "error" ? "fail" : "";
+        const statusText = {
+          pending: "PENDING",
+          processing: "PROCESSING",
+          done: "READY",
+          error: "ERROR"
+        }[item.status];
+        const thumb = item.file.type.startsWith("image/")
+          ? `<img src="${item.previewUrl}" alt="">`
+          : item.file.type.startsWith("video/")
+            ? `<video src="${item.previewUrl}" muted preload="metadata"></video>`
+            : '<span class="material-symbols-outlined">draft</span>';
+        const downloadDisabled = item.status === "done" ? "" : "disabled";
+        return `
+          <article class="file-row${selected}" data-id="${item.id}" id="row-${item.id}">
+            <div class="thumb">${thumb}</div>
+            <div class="file-main">
+              <div class="file-top">
+                <div class="file-name" title="${escapeHtml(item.file.name)}">${escapeHtml(item.file.name)}</div>
+                <span class="chip">${typeLabel(item.file)}</span>
+                <span class="chip ${chipClass}">${statusText}</span>
+              </div>
+              <div class="hash-grid">
+                <div class="hash-box">
+                  <div class="hash-label">Original MD5</div>
+                  <div class="hash-value">${escapeHtml(item.originalMd5 || item.error || "-")}</div>
+                </div>
+                <div class="hash-box">
+                  <div class="hash-label">New MD5</div>
+                  <div class="hash-value new">${escapeHtml(item.newMd5 || "-")}</div>
+                </div>
+              </div>
+              <div class="progress-track"><div class="progress-bar" style="width:${item.progress}%"></div></div>
+            </div>
+            <div class="row-actions">
+              <button class="icon-btn" type="button" title="下载" data-action="download" data-id="${item.id}" ${downloadDisabled}><span class="material-symbols-outlined">download</span></button>
+              <button class="icon-btn" type="button" title="重新处理" data-action="rerun" data-id="${item.id}"><span class="material-symbols-outlined">refresh</span></button>
+              <button class="icon-btn danger-btn" type="button" title="删除" data-action="remove" data-id="${item.id}"><span class="material-symbols-outlined">close</span></button>
+            </div>
+          </article>
+        `;
+      }
+
+      function updateRow(item) {
+        const existing = document.getElementById(`row-${item.id}`);
+        if (!existing) return;
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = fileRowHtml(item).trim();
+        const next = wrapper.firstElementChild;
+        existing.replaceWith(next);
+        next.addEventListener("click", (event) => {
+          if (event.target.closest("button, a")) return;
+          selectItem(item.id);
+        });
+        next.querySelector("[data-action='download']").addEventListener("click", () => downloadItem(item.id));
+        next.querySelector("[data-action='rerun']").addEventListener("click", () => processItem(item));
+        next.querySelector("[data-action='remove']").addEventListener("click", () => removeItem(item.id));
+        refreshMetrics();
+        if (state.selectedId === item.id) refreshDetails();
+      }
+
+      function findItem(id) {
+        return state.items.find((item) => item.id === id);
+      }
+
+      function selectItem(id) {
+        state.selectedId = id;
+        render();
+      }
+
+      function removeItem(id) {
+        const index = state.items.findIndex((item) => item.id === id);
+        if (index === -1) return;
+        const [item] = state.items.splice(index, 1);
+        URL.revokeObjectURL(item.previewUrl);
+        if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
+        if (state.selectedId === id) {
+          state.selectedId = state.items[0]?.id || null;
+        }
+        render();
+      }
+
+      function refreshDetails() {
+        const item = findItem(state.selectedId);
+        if (!item) {
+          els.viewer.innerHTML = '<div class="viewer-empty"><span class="material-symbols-outlined">smart_display</span><span>未选择文件</span></div>';
+          els.detailName.textContent = "-";
+          els.detailMeta.textContent = "-";
+          els.detailOld.textContent = "-";
+          els.detailNew.textContent = "-";
+          return;
+        }
+
+        if (item.file.type.startsWith("image/")) {
+          els.viewer.innerHTML = `<img src="${item.previewUrl}" alt="${escapeHtml(item.file.name)}">`;
+        } else if (item.file.type.startsWith("video/")) {
+          els.viewer.innerHTML = `<video src="${item.previewUrl}" controls playsinline></video>`;
+        } else {
+          els.viewer.innerHTML = '<div class="viewer-empty"><span class="material-symbols-outlined">draft</span><span>媒体文件</span></div>';
+        }
+        els.detailName.textContent = item.outputName || item.file.name;
+        els.detailMeta.textContent = `${formatBytes(item.file.size)} / ${item.file.type || "unknown"}`;
+        els.detailOld.textContent = item.originalMd5 || "-";
+        els.detailNew.textContent = item.newMd5 || "-";
+      }
+
+      function refreshMetrics() {
+        const done = state.items.filter((item) => item.status === "done").length;
+        els.metricFiles.textContent = String(state.items.length);
+        els.metricDone.textContent = String(done);
+        els.metricBytes.textContent = String(Number(els.saltSize.value || 128));
+      }
+
+      function updateSystemStatus() {
+        if (state.items.some((item) => item.status === "processing")) {
+          els.systemStatus.textContent = "正在处理";
+        } else if (state.items.some((item) => item.status === "error")) {
+          els.systemStatus.textContent = "存在错误";
+        } else if (state.items.some((item) => item.status === "done")) {
+          els.systemStatus.textContent = "处理完成";
+        } else {
+          els.systemStatus.textContent = "引擎待命";
+        }
+      }
+
+      function downloadItem(id) {
+        const item = findItem(id);
+        if (!item || item.status !== "done" || !item.downloadUrl) return;
+        const link = document.createElement("a");
+        link.href = item.downloadUrl;
+        link.download = item.outputName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      function downloadAll() {
+        const ready = state.items.filter((item) => item.status === "done");
+        ready.forEach((item, index) => {
+          setTimeout(() => downloadItem(item.id), index * 220);
+        });
+        if (!ready.length) showToast("暂无可下载文件");
+      }
+
+      async function copyHashes() {
+        const lines = state.items.map((item) => [
+          item.file.name,
+          `Original: ${item.originalMd5 || "-"}`,
+          `New: ${item.newMd5 || "-"}`,
+          `Output: ${item.outputName || "-"}`
+        ].join("\n")).join("\n\n");
+        if (!lines) {
+          showToast("暂无 MD5 数据");
+          return;
+        }
+        await navigator.clipboard.writeText(lines);
+        showToast("MD5 已复制");
+      }
+
+      function clearAll() {
+        state.items.forEach((item) => {
+          URL.revokeObjectURL(item.previewUrl);
+          if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
+        });
+        state.items = [];
+        state.selectedId = null;
+        render();
+        updateSystemStatus();
+      }
+
+      function selectedItemSummary() {
+        const item = findItem(state.selectedId);
+        if (!item) return "";
+        return [
+          `文件名：${item.outputName || item.file.name}`,
+          `类型：${item.file.type || typeLabel(item.file)}`,
+          `大小：${formatBytes(item.file.size)}`,
+          `原始 MD5：${item.originalMd5 || "-"}`,
+          `新 MD5：${item.newMd5 || "-"}`,
+          `状态：${item.status}`
+        ].join("\n");
+      }
+
+      function fillBriefFromSelected() {
+        const summary = selectedItemSummary();
+        if (!summary) {
+          showToast("请先选择一个媒体文件");
+          return;
+        }
+        const current = els.copyBrief.value.trim();
+        els.copyBrief.value = current ? `${current}\n\n${summary}` : summary;
+      }
+
+      function localCopy() {
+        const item = findItem(state.selectedId);
+        const style = els.aiStyle.value || els.copyMood.value;
+        const platform = els.aiPlatform.value || els.platform.value;
+        const points = els.sellingPoints.value.trim() || "高清画面、内容完整、适合发布";
+        const brief = els.copyBrief.value.trim();
+        const mediaName = item?.outputName || "这条内容";
+        const mediaKind = item?.file.type.startsWith("video/") ? "视频" : item?.file.type.startsWith("image/") ? "图片" : "媒体";
+        const hashLine = item?.newMd5 ? `新文件 MD5：${item.newMd5}` : "新文件 MD5：已完成改写";
+        const baseTags = points.split(/[，,、\s]+/).filter(Boolean).slice(0, 5);
+        const tags = Array.from(new Set([platform, mediaKind, ...baseTags])).map((tag) => `#${tag.replace(/^#/, "")}`).join(" ");
+
+        const hooks = {
+          "短视频爆款": `别划走，这条${mediaKind}已经准备好直接上架。`,
+          "专业介绍": `本次素材完成 MD5 改写，可用于新的发布批次。`,
+          "小红书种草": `今天这份素材真的很适合拿来做一条干净利落的种草内容。`,
+          "直播口播": `家人们看这里，这条素材已经处理好，可以直接配合今天的节奏发布。`,
+          "简洁标题": `素材已更新：${mediaName}`
+        };
+
+        if (style === "简洁标题") {
+          return [
+            `标题 1：${mediaName}｜${points.split(/[，,、]/)[0] || "全新发布"}`,
+            `标题 2：${platform}素材更新，画面和节奏都到位`,
+            `标题 3：${mediaKind}改写完成，新一轮发布准备就绪`,
+            "",
+            tags
+          ].join("\n");
+        }
+
+        const body = [
+          hooks[style] || hooks["短视频爆款"],
+          `核心亮点：${points}`,
+          brief ? `补充信息：${brief}` : `适合场景：新品发布、内容复投、活动预热、素材归档。`,
+          hashLine
+        ];
+
+        const ending = style === "直播口播"
+          ? "想要同款效果，直接把素材节奏拉满，评论区见。"
+          : style === "专业介绍"
+            ? "建议搭配明确标题、封面和平台标签同步发布，提升素材识别度。"
+            : "现在发布，正好把第一眼注意力抓住。";
+
+        return [
+          `【标题】${mediaName} 已完成新版本处理`,
+          "",
+          `【正文】`,
+          ...body,
+          ending,
+          "",
+          `【口播】`,
+          `${hooks[style] || hooks["短视频爆款"]}这次重点是${points}，处理后的文件已经生成新的 MD5，可以作为新素材进入发布流程。`,
+          "",
+          `【标签】`,
+          tags
+        ].join("\n");
+      }
+
+      function buildPrompt() {
+        const itemSummary = selectedItemSummary() || "未选择具体文件";
+        return [
+          "你是短视频运营文案助手，请用中文生成可直接发布的文案。",
+          `平台：${els.aiPlatform.value}`,
+          `风格：${els.aiStyle.value}`,
+          `卖点关键词：${els.sellingPoints.value.trim() || "未填写"}`,
+          `补充信息：${els.copyBrief.value.trim() || "未填写"}`,
+          "媒体信息：",
+          itemSummary,
+          "输出格式：标题、正文、口播、标签。"
+        ].join("\n");
+      }
+
+      async function callAiApi() {
+        const url = els.apiUrl.value.trim();
+        const model = els.apiModel.value.trim();
+        const key = els.apiKey.value.trim();
+        if (!url || !model || !key) {
+          throw new Error("AI 接口参数不完整");
+        }
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.78,
+            messages: [
+              { role: "system", content: "你是擅长短视频、图片发布和电商内容的中文文案助手。" },
+              { role: "user", content: buildPrompt() }
+            ]
+          })
+        });
+        if (!response.ok) {
+          const text = await response.text();
+          throw new Error(text.slice(0, 220) || `HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content
+          || data.output_text
+          || data.output?.[0]?.content?.[0]?.text
+          || JSON.stringify(data, null, 2);
+      }
+
+      async function generateCopy() {
+        const selected = findItem(state.selectedId);
+        if (!selected) {
+          showToast("请先选择媒体文件");
+          return;
+        }
+        els.copyStatus.textContent = els.useApi.checked ? "AI REQUEST RUNNING" : "LOCAL COPY ENGINE RUNNING";
+        els.generateCopyBtn.disabled = true;
+        try {
+          const text = els.useApi.checked ? await callAiApi() : localCopy();
+          els.copyOutput.textContent = text;
+          els.copyStatus.textContent = els.useApi.checked ? "AI COPY READY" : "LOCAL COPY READY";
+        } catch (error) {
+          els.copyOutput.textContent = localCopy();
+          els.copyStatus.textContent = `API FALLBACK: ${error.message || error}`;
+        } finally {
+          els.generateCopyBtn.disabled = false;
+        }
+      }
+
+      async function copyText() {
+        const text = els.copyOutput.textContent.trim();
+        if (!text) {
+          showToast("暂无文案");
+          return;
+        }
+        await navigator.clipboard.writeText(text);
+        showToast("文案已复制");
+      }
+
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 2200);
+      }
+
+      els.pickBtn.addEventListener("click", () => els.fileInput.click());
+      els.sidePickBtn.addEventListener("click", () => els.fileInput.click());
+      els.fileInput.addEventListener("change", (event) => {
+        addFiles(event.target.files);
+        event.target.value = "";
+      });
+      els.processAllBtn.addEventListener("click", processAll);
+      els.downloadAllBtn.addEventListener("click", downloadAll);
+      els.copyHashesBtn.addEventListener("click", copyHashes);
+      els.clearBtn.addEventListener("click", clearAll);
+      els.saltSize.addEventListener("change", refreshMetrics);
+      els.fillFromSelectedBtn.addEventListener("click", fillBriefFromSelected);
+      els.generateCopyBtn.addEventListener("click", generateCopy);
+      els.copyTextBtn.addEventListener("click", copyText);
+      els.copyMood.addEventListener("change", () => { els.aiStyle.value = els.copyMood.value; });
+      els.platform.addEventListener("change", () => { els.aiPlatform.value = els.platform.value; });
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        els.dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          els.dropZone.classList.add("dragging");
+        });
+      });
+      ["dragleave", "drop"].forEach((eventName) => {
+        els.dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          els.dropZone.classList.remove("dragging");
+        });
+      });
+      els.dropZone.addEventListener("drop", (event) => {
+        addFiles(event.dataTransfer.files);
+      });
+
+      render();
+      updateSystemStatus();
+    })();
+  </script>
+</body>
+</html>

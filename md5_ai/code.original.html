@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#004c6e",
+                        "inverse-on-surface": "#eff1f3",
+                        "tertiary": "#005a82",
+                        "surface-dim": "#d8dadc",
+                        "primary-fixed": "#dbe1ff",
+                        "on-secondary-fixed": "#0b1c30",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-bright": "#f7f9fb",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#d3e4fe",
+                        "on-secondary-container": "#54647a",
+                        "tertiary-fixed-dim": "#89ceff",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "surface-container-highest": "#e0e3e5",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#c9e6ff",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-primary-container": "#eeefff",
+                        "on-primary-fixed": "#00174b",
+                        "background": "#f7f9fb",
+                        "inverse-surface": "#2d3133",
+                        "on-primary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary": "#004ac6",
+                        "on-secondary": "#ffffff",
+                        "primary-container": "#2563eb",
+                        "outline": "#737686",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "surface-container-high": "#e6e8ea",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-low": "#f2f4f6",
+                        "surface-variant": "#e0e3e5",
+                        "on-tertiary-fixed": "#001e2f",
+                        "tertiary-container": "#0074a6",
+                        "on-background": "#191c1e",
+                        "on-surface-variant": "#434655",
+                        "outline-variant": "#c3c6d7",
+                        "surface": "#f7f9fb",
+                        "secondary-container": "#d0e1fb",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#191c1e",
+                        "surface-tint": "#0053db",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface-container": "#eceef0",
+                        "on-tertiary-container": "#e4f2ff",
+                        "secondary": "#505f76"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "unit": "4px",
+                        "margin-desktop": "40px",
+                        "container-max": "1440px",
+                        "margin-mobile": "16px",
+                        "margin-tablet": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Inter"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "body-sm": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "label-md": ["14px", {"lineHeight": "1", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "1", "fontWeight": "500"}],
+                        "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-surface">
+<!-- Side Navigation Shell -->
+<aside class="fixed left-0 top-0 h-full w-[280px] bg-surface-container-lowest border-r border-outline-variant flex flex-col gap-unit p-4 z-50">
+<div class="mb-8 px-2">
+<h1 class="text-headline-md font-headline-md font-bold text-primary">MD5 Engine</h1>
+<p class="font-body-sm text-body-sm text-secondary">Media Optimizer</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-secondary font-label-md text-label-md hover:bg-surface-container-high transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 bg-secondary-container text-on-secondary-container font-label-md text-label-md font-bold rounded-lg" href="#">
+<span class="material-symbols-outlined">history</span>
+                History
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-secondary font-label-md text-label-md hover:bg-surface-container-high transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+</nav>
+<div class="mt-auto pt-4 border-t border-outline-variant">
+<button class="w-full flex items-center justify-center gap-2 bg-primary text-on-primary py-3 rounded-xl font-label-md text-label-md font-bold active:opacity-80 transition-all duration-100 scale-95">
+<span class="material-symbols-outlined">add</span>
+                New Batch
+            </button>
+</div>
+</aside>
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 right-0 w-[calc(100%-280px)] h-16 bg-surface border-b border-outline-variant flex justify-between items-center px-gutter z-40">
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="absolute inset-y-0 left-3 flex items-center text-outline">
+<span class="material-symbols-outlined">search</span>
+</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full text-body-sm focus:ring-2 focus:ring-primary w-64 outline-none" placeholder="Search tasks..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 text-on-surface-variant">
+<button class="material-symbols-outlined hover:bg-surface-container-low p-2 rounded-full transition-all">notifications</button>
+<button class="material-symbols-outlined hover:bg-surface-container-low p-2 rounded-full transition-all">help_outline</button>
+</div>
+<div class="h-8 w-[1px] bg-outline-variant"></div>
+<div class="flex items-center gap-3">
+<div class="flex flex-col items-end">
+<span class="font-label-md text-label-md font-bold">Processing Status</span>
+<span class="text-[10px] text-primary uppercase font-bold tracking-wider">All Clear</span>
+</div>
+<img alt="User account menu" class="w-10 h-10 rounded-full border border-outline-variant object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzFD4zMe97Ss7m-0jAkKf1bneeykyN-AbNvlSiIZSepwvXF9F7vUg0eEmn_QWFJpee-43MujKPY0EE2RVXQLt0U5EgNbJtlebvUtiIefAJhLuH9EgbWSfvm16zlE3DYqCZdRU_fWkvH5UwA3BH8tW0PZCHJIfL9GwETjLV4eShRzNm5Q5BsdCqLxF2NBEyhs5y1Hjb4Tbo5eRhl-_XeL1qTGnX6BwvK2WVhChEWO0NGhOATkiO6_tFtLrlCKOo2xXzcl0U61Ot3yQ"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-[280px] mt-16 p-8 min-h-screen">
+<!-- Header Actions -->
+<div class="max-w-container-max mx-auto mb-8 flex justify-between items-end">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Batch History</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Manage and review your processed media assets.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2 border border-outline-variant rounded-lg font-label-md text-label-md text-secondary hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">file_download</span>
+                    Export CSV
+                </button>
+<button class="flex items-center gap-2 px-4 py-2 bg-on-tertiary-fixed-variant text-on-tertiary-container rounded-lg font-label-md text-label-md font-bold hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined">archive</span>
+                    Export ZIP
+                </button>
+</div>
+</div>
+<!-- History Table Section -->
+<section class="max-w-container-max mx-auto bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container border-b border-outline-variant">
+<th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant">Batch Name / ID</th>
+<th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant">Date</th>
+<th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant">Files</th>
+<th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant">Status</th>
+<th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="toggleDetails('batch-001')">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined">folder_zip</span>
+</div>
+<div>
+<div class="font-body-md text-body-md font-bold text-on-surface">Summer_Campaign_Assets</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">#BATCH-77421</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 font-body-sm text-body-sm text-on-surface-variant">Oct 12, 2023 • 09:45 AM</td>
+<td class="px-6 py-4 font-label-md text-label-md text-on-surface-variant">24 Items</td>
+<td class="px-6 py-4">
+<span class="px-2 py-1 bg-green-100 text-green-800 text-[10px] font-bold uppercase rounded tracking-widest font-label-sm">Success</span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="p-2 text-primary hover:bg-primary-fixed rounded-lg transition-colors" title="Download All">
+<span class="material-symbols-outlined">download</span>
+</button>
+</td>
+</tr>
+<!-- Row Details (Hidden by default) -->
+<tr class="hidden bg-surface-bright border-b border-outline-variant" id="batch-001">
+<td class="px-6 py-8" colspan="5">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-4">
+<h4 class="font-label-md text-label-md font-bold text-primary uppercase tracking-wider">Individual Files</h4>
+<div class="max-h-64 overflow-y-auto custom-scrollbar space-y-2 pr-4">
+<!-- File Item -->
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest border border-outline-variant rounded-lg">
+<div class="flex items-center gap-3">
+<img alt="File Preview" class="w-8 h-8 rounded object-cover" data-alt="A cinematic mountain landscape with a reflecting lake during sunset, edited with high-contrast cinematic tones and vibrant oranges. Professional photography style for a media optimization platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_Hjm7P2Kr0Wpi29iacbfsndGSRhA9ziB9NHPbqHEilB2dJPznOKGqNkkp0ZU2VUmJSU94MKAXZHPojw-u-W_vazCbHFD17wtMTLG_LbAkFG6zFDdBwo5SXWZf2By7-nVMMRuWNCdK0L86mKiPyWT5c5CdR7s2Zf9M85iZRMbxHLrr2QkEHQWsG0ejW4ITschAHkncs749RcnPFohxrUnFG1FqQ_ux9m6t-c4GpYPr0cUay0mEGjGDkCUiWVeR-TU80tUWlTydrGE"/>
+<div>
+<div class="font-body-sm text-body-sm font-bold">hero_header_01.jpg</div>
+<div class="font-label-sm text-label-sm text-outline select-all">MD5: 8f3a...b2c1</div>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary">Optimized</span>
+</div>
+<!-- File Item 2 -->
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest border border-outline-variant rounded-lg">
+<div class="flex items-center gap-3">
+<img alt="File Preview" class="w-8 h-8 rounded object-cover" data-alt="A lush green forest scene with morning mist filtering through old growth trees, providing a serene and technical atmosphere. Modern clean lighting palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQeeG4riwNpDGPctSf8GCfjOi6da7ytKi8aUncLhEO4tQAs8lNdKHTBupb80BurluspkkHRpOBzwe-0q6-fobztpJwe_8ALNKpgJuqfOgHNdWnLtStoVKYVeZbdSf5K3Ib4e4tTrdWTi3zxKt7v6yqrnvm2drIdEV-X6qnQ4qifYYWesrM0mBfSPNuRvPUXNRNRjJ4kI6qlqgBWcjNmd8ODxLN15z7l0MU9GgwbyIegRry0t7C5_VTbTGd3KLkcy1UEc5X66Wv4GE"/>
+<div>
+<div class="font-body-sm text-body-sm font-bold">sidebar_banner.png</div>
+<div class="font-label-sm text-label-sm text-outline select-all">MD5: a9e2...d4f0</div>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary">Optimized</span>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<h4 class="font-label-md text-label-md font-bold text-primary uppercase tracking-wider">Generated Copy Metadata</h4>
+<div class="p-4 bg-surface-container border border-outline-variant rounded-lg font-body-sm text-body-sm italic text-on-surface-variant leading-relaxed">
+                                            "This batch contains optimized visual assets for the Summer 2023 campaign. All images have been stripped of EXIF data, resized to 2000px width, and MD5 hashes have been regenerated to ensure unique identity in the content delivery network."
+                                        </div>
+<div class="flex gap-2">
+<button class="px-4 py-2 bg-surface text-on-surface border border-outline-variant rounded font-label-sm text-label-sm hover:bg-surface-container-high">View Full Report</button>
+<button class="px-4 py-2 bg-surface text-on-surface border border-outline-variant rounded font-label-sm text-label-sm hover:bg-surface-container-high">Copy Hash List</button>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer" onclick="toggleDetails('batch-002')">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined">auto_fix_high</span>
+</div>
+<div>
+<div class="font-body-md text-body-md font-bold text-on-surface">Product_Launch_Video</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">#BATCH-77422</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 font-body-sm text-body-sm text-on-surface-variant">Oct 11, 2023 • 02:20 PM</td>
+<td class="px-6 py-4 font-label-md text-label-md text-on-surface-variant">1 Item</td>
+<td class="px-6 py-4">
+<span class="px-2 py-1 bg-blue-100 text-blue-800 text-[10px] font-bold uppercase rounded tracking-widest font-label-sm">In Progress</span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="w-24 ml-auto bg-surface-container h-1 rounded overflow-hidden">
+<div class="bg-primary h-full w-2/3"></div>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer" onclick="toggleDetails('batch-003')">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">image</span>
+</div>
+<div>
+<div class="font-body-md text-body-md font-bold text-on-surface">Social_Media_Pack_Q3</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">#BATCH-77419</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 font-body-sm text-body-sm text-on-surface-variant">Oct 09, 2023 • 11:12 AM</td>
+<td class="px-6 py-4 font-label-md text-label-md text-on-surface-variant">156 Items</td>
+<td class="px-6 py-4">
+<span class="px-2 py-1 bg-green-100 text-green-800 text-[10px] font-bold uppercase rounded tracking-widest font-label-sm">Success</span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="p-2 text-primary hover:bg-primary-fixed rounded-lg transition-colors">
+<span class="material-symbols-outlined">download</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination / Footer -->
+<div class="px-6 py-4 bg-surface-container border-t border-outline-variant flex justify-between items-center">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Showing 1 to 3 of 42 batches</span>
+<div class="flex gap-2">
+<button class="p-2 rounded-lg border border-outline-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="p-2 rounded-lg border border-outline-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Stats Overview (Asymmetric Sidebar-like area) -->
+<div class="max-w-container-max mx-auto mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="p-6 bg-primary-fixed text-on-primary-fixed rounded-2xl shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-4xl">analytics</span>
+<span class="px-2 py-1 bg-on-primary-fixed text-primary-fixed text-[10px] font-bold rounded">+12%</span>
+</div>
+<div class="text-3xl font-headline-md font-bold">1,284</div>
+<div class="font-label-md text-label-md opacity-80 uppercase tracking-wider">Total Files Processed</div>
+</div>
+<div class="p-6 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-4xl text-tertiary">storage</span>
+</div>
+<div class="text-3xl font-headline-md font-bold">4.2 GB</div>
+<div class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Storage Optimized</div>
+</div>
+<div class="p-6 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-4xl text-secondary">speed</span>
+</div>
+<div class="text-3xl font-headline-md font-bold">1.2s</div>
+<div class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Avg Processing Time</div>
+</div>
+</div>
+</main>
+<script>
+        function toggleDetails(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                el.classList.add('table-row');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('table-row');
+            }
+        }
+    </script>
+</body></html>

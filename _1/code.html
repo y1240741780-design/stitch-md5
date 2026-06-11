@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#106f00",
+                        "on-tertiary-fixed": "#022100",
+                        "error": "#ffb4ab",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "surface-container-high": "#2a2a2a",
+                        "inverse-primary": "#00696f",
+                        "secondary-container": "#fe00fe",
+                        "primary-container": "#00f2ff",
+                        "surface": "#131313",
+                        "on-tertiary-fixed-variant": "#095300",
+                        "surface-container-highest": "#353534",
+                        "secondary-fixed": "#ffd7f5",
+                        "inverse-on-surface": "#313030",
+                        "on-background": "#e5e2e1",
+                        "on-error": "#690005",
+                        "on-primary-container": "#006a71",
+                        "inverse-surface": "#e5e2e1",
+                        "tertiary-fixed-dim": "#2ae500",
+                        "tertiary-container": "#34fc0d",
+                        "surface-container-low": "#1c1b1b",
+                        "on-secondary-fixed-variant": "#810081",
+                        "on-secondary": "#5b005b",
+                        "on-error-container": "#ffdad6",
+                        "surface-dim": "#131313",
+                        "primary-fixed": "#74f5ff",
+                        "on-primary-fixed-variant": "#004f54",
+                        "on-secondary-container": "#500050",
+                        "on-surface-variant": "#b9cacb",
+                        "primary": "#e1fdff",
+                        "on-surface": "#e5e2e1",
+                        "tertiary-fixed": "#79ff5b",
+                        "outline-variant": "#3a494b",
+                        "tertiary": "#e4ffd6",
+                        "background": "#131313",
+                        "on-secondary-fixed": "#380038",
+                        "secondary": "#ffabf3",
+                        "on-primary": "#00363a",
+                        "on-primary-fixed": "#002022",
+                        "surface-bright": "#3a3939",
+                        "primary-fixed-dim": "#00dbe7",
+                        "surface-tint": "#00dbe7",
+                        "outline": "#849495",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-tertiary": "#053900",
+                        "surface-container": "#201f1f",
+                        "error-container": "#93000a",
+                        "surface-variant": "#353534"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-edge": "24px",
+                        "grid-size": "32px",
+                        "unit": "4px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "code-md": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "label-sm": ["JetBrains Mono"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #050505;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: #e5e2e1;
+        }
+
+        .neon-border {
+            box-shadow: 0 0 10px rgba(0, 219, 231, 0.3), inset 0 0 10px rgba(0, 219, 231, 0.1);
+            border: 1px solid rgba(0, 219, 231, 0.4);
+        }
+
+        .neon-border:hover {
+            box-shadow: 0 0 20px rgba(0, 219, 231, 0.6), inset 0 0 15px rgba(0, 219, 231, 0.2);
+            border-color: rgba(0, 219, 231, 0.8);
+        }
+
+        .cyber-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .cyber-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .cyber-scrollbar::-webkit-scrollbar-thumb {
+            background: #00dbe7;
+        }
+
+        .glitch-hover:active {
+            transform: translate(2px, 2px);
+            filter: hue-rotate(90deg);
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 219, 231, 0.1);
+            position: absolute;
+            animation: scanline 4s linear infinite;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased overflow-hidden">
+<!-- Sidebar (Shared Component) -->
+<nav class="fixed left-0 top-0 h-full flex flex-col z-50 h-screen w-64 border-r border-white/10 bg-surface/80 backdrop-blur-xl shadow-[4px_0_24px_rgba(0,0,0,0.5)]">
+<div class="p-6">
+<h1 class="font-display-lg text-display-lg tracking-tighter text-primary-fixed-dim drop-shadow-[0_0_8px_rgba(0,219,231,0.6)] mb-1">NEURAL-OPT</h1>
+<p class="font-code-md text-label-sm text-on-surface-variant opacity-60">V.2.0.4-SYS</p>
+</div>
+<div class="mt-8 px-4 flex flex-col gap-2">
+<a class="bg-primary-container/20 text-primary-fixed border-l-4 border-primary-fixed-dim px-4 py-3 flex items-center gap-3 transition-all active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>控制台</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary-fixed px-4 py-3 flex items-center gap-3 transition-colors hover:bg-surface-container-highest/50 hover:backdrop-blur-md active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span>处理历史</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary-fixed px-4 py-3 flex items-center gap-3 transition-colors hover:bg-surface-container-highest/50 hover:backdrop-blur-md active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>设置</span>
+</a>
+</div>
+<div class="mt-auto p-4">
+<button class="w-full bg-transparent border border-primary-fixed-dim text-primary-fixed-dim py-3 px-4 flex items-center justify-center gap-2 hover:bg-primary-fixed-dim hover:text-surface transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span>新建任务</span>
+</button>
+<div class="mt-6 flex items-center gap-3 px-2">
+<div class="w-10 h-10 rounded-full border border-primary/20 overflow-hidden">
+<img alt="User Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAta2H2DCCZC1Wg2L5sYsVT-NZ0C1Jfod9kSvaOKOCqba1Dlpm7vSe6zyMqbRWpYoCeygdSbt4LbLW4buywmo0OuLfEKew5w4X9HbbIYhb8qXqQD-tVU64ceDpDG-LzuLxhfROURhQjbeSUXVhhMercLiuLm-jVqhuCcMYJssyPTIiqE21vuFpl7SsTtAhxaerADBbJpDbavwxIWiOhf9HzLuOcz--_hTKP9PDy8Q3GWfmqh_9UA2oMjFjlGQ_5EdJ5pABPzgwP5IY"/>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">OPERATOR_01</p>
+<p class="text-[10px] text-primary-fixed-dim opacity-70">UPLINK ACTIVE</p>
+</div>
+</div>
+</div>
+</nav>
+<!-- Header (Shared Component Mapping) -->
+<header class="fixed top-0 right-0 left-64 flex justify-between items-center px-margin-edge z-40 h-16 w-full border-b border-white/10 bg-surface/80 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 bg-surface-container-lowest border border-white/5 px-3 py-1.5 focus-within:ring-1 focus-within:ring-secondary/50 transition-all">
+<span class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-code-md font-code-md text-on-surface-variant placeholder:opacity-40" placeholder="SEARCH SYSTEM..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_8px_rgba(42,229,0,0.8)]"></div>
+<span class="font-code-md text-code-md text-secondary">系统正常</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-secondary-fixed-dim transition-colors">
+<span class="material-symbols-outlined" data-icon="memory">memory</span>
+</button>
+<button class="text-on-surface-variant hover:text-secondary-fixed-dim transition-colors relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute -top-1 -right-1 w-2 h-2 bg-secondary rounded-full"></span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-64 mt-16 p-margin-edge h-[calc(100vh-64px)] overflow-y-auto cyber-scrollbar">
+<div class="grid grid-cols-12 gap-gutter max-w-7xl mx-auto h-full">
+<!-- Central Drop Zone -->
+<section class="col-span-12 relative">
+<div class="bg-surface-container-low p-8 h-80 rounded-none flex flex-col items-center justify-center relative overflow-hidden neon-border group transition-all duration-500">
+<div class="scanline"></div>
+<!-- Decorative Corners -->
+<div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-primary-fixed-dim"></div>
+<div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-primary-fixed-dim"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-primary-fixed-dim"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-primary-fixed-dim"></div>
+<div class="relative z-10 flex flex-col items-center cursor-pointer">
+<div class="w-20 h-20 bg-primary-container/10 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
+<span class="material-symbols-outlined text-display-lg text-primary-fixed-dim" data-icon="upload_file">upload_file</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-primary-fixed mb-2">拖拽文件至此进行 MD5 优化</h2>
+<p class="font-code-md text-on-surface-variant opacity-60">支持格式: MP4, JPG, PNG, GIF, MKV (最大 2GB)</p>
+<div class="mt-8 flex gap-4">
+<button class="px-6 py-2 bg-primary-fixed-dim text-surface font-bold hover:brightness-110 glitch-hover">批量上传</button>
+<button class="px-6 py-2 border border-white/20 hover:border-primary-fixed-dim hover:text-primary-fixed transition-colors">扫描文件夹</button>
+</div>
+</div>
+<!-- Background Shader Element -->
+<div class="absolute inset-0 opacity-10 pointer-events-none">
+
+</div>
+</div>
+</section>
+<!-- Processing Queue -->
+<section class="col-span-12 mt-4">
+<div class="flex items-center justify-between mb-4 px-2">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary" data-icon="list_alt">list_alt</span>
+<h3 class="font-headline-lg text-headline-lg text-on-surface">处理队列 <span class="text-sm font-code-md opacity-40 ml-2">QUEUE_STATUS: ACTIVE</span></h3>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-sm font-code-md text-tertiary-fixed-dim">已处理: 128 / 总计: 130</span>
+<div class="w-32 h-2 bg-surface-container-highest relative overflow-hidden">
+<div class="absolute left-0 top-0 h-full bg-tertiary shadow-[0_0_8px_rgba(42,229,0,0.6)]" style="width: 98%"></div>
+</div>
+</div>
+</div>
+<div class="space-y-3">
+<!-- Queue Item 1 -->
+<div class="bg-surface-container p-4 border-l-[3px] border-primary-fixed-dim flex items-center gap-6 relative group hover:bg-surface-container-high transition-colors">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="video_file">video_file</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-on-surface truncate">PROMO_CAMPAIGN_V2.mp4</span>
+<span class="text-[10px] font-code-md px-1.5 py-0.5 bg-surface-container-highest text-primary-fixed-dim">12.4 MB</span>
+</div>
+<div class="grid grid-cols-2 gap-4 mt-1">
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant font-code-md">ORIGINAL MD5</span>
+<span class="text-xs font-code-md text-on-surface-variant truncate">E99A18C428CB38D5F260853678922E03</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] text-primary-fixed-dim font-code-md">OPTIMIZED MD5</span>
+<span class="text-xs font-code-md text-primary-fixed-dim truncate">F4A21D1299B77E3C2D0145321A88D101</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest border border-white/10 text-xs font-code-md text-on-surface-variant px-3 py-2 pr-8 focus:ring-1 focus:ring-primary-fixed-dim outline-none transition-all cursor-pointer">
+<option value="humorous">幽默</option>
+<option value="professional">专业</option>
+<option selected="" value="cyber">赛博</option>
+<option value="marketing">营销</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-sm pointer-events-none text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+<button class="bg-transparent border border-primary-fixed-dim text-primary-fixed-dim px-4 py-2 text-xs font-bold hover:bg-primary-fixed-dim hover:text-surface transition-all glitch-hover">
+                                WRITE AI COPY
+                            </button>
+<button class="text-on-surface-variant hover:text-error transition-colors">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<div class="absolute top-2 right-2 text-[8px] font-code-md text-white/10">FILE_ID: 882-AX</div>
+</div>
+<!-- Queue Item 2 -->
+<div class="bg-surface-container p-4 border-l-[3px] border-primary-fixed-dim flex items-center gap-6 relative group hover:bg-surface-container-high transition-colors opacity-90">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="image">image</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-on-surface truncate">CYBER_POSTER_FINAL.jpg</span>
+<span class="text-[10px] font-code-md px-1.5 py-0.5 bg-surface-container-highest text-primary-fixed-dim">2.8 MB</span>
+</div>
+<div class="grid grid-cols-2 gap-4 mt-1">
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant font-code-md">ORIGINAL MD5</span>
+<span class="text-xs font-code-md text-on-surface-variant truncate">B311E7D11295F876939C09312E83A8C5</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] text-primary-fixed-dim font-code-md">OPTIMIZED MD5</span>
+<span class="text-xs font-code-md text-primary-fixed-dim truncate">D224F1A3345E6221088D11A34591B22E</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest border border-white/10 text-xs font-code-md text-on-surface-variant px-3 py-2 pr-8 focus:ring-1 focus:ring-primary-fixed-dim outline-none transition-all cursor-pointer">
+<option value="humorous">幽默</option>
+<option selected="" value="professional">专业</option>
+<option value="cyber">赛博</option>
+<option value="marketing">营销</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-sm pointer-events-none text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+<button class="bg-transparent border border-primary-fixed-dim text-primary-fixed-dim px-4 py-2 text-xs font-bold hover:bg-primary-fixed-dim hover:text-surface transition-all glitch-hover">
+                                WRITE AI COPY
+                            </button>
+<button class="text-on-surface-variant hover:text-error transition-colors">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<div class="absolute top-2 right-2 text-[8px] font-code-md text-white/10">FILE_ID: 901-BZ</div>
+</div>
+<!-- Queue Item 3 (Processing) -->
+<div class="bg-surface-container/50 p-4 border-l-[3px] border-secondary flex items-center gap-6 relative group transition-colors">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center flex-shrink-0 animate-pulse">
+<span class="material-symbols-outlined text-secondary" data-icon="sync">sync</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-on-surface truncate">RAW_RENDER_04.mkv</span>
+<span class="text-[10px] font-code-md px-1.5 py-0.5 bg-surface-container-highest text-secondary">PROCESSING...</span>
+</div>
+<div class="mt-2 w-full h-1 bg-surface-container-lowest">
+<div class="h-full bg-secondary shadow-[0_0_10px_rgba(255,171,243,0.8)]" style="width: 45%"></div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="text-[10px] font-code-md text-secondary animate-pulse">CALCULATING HASH_BITS...</div>
+</div>
+<div class="absolute top-2 right-2 text-[8px] font-code-md text-white/10">FILE_ID: 112-XY</div>
+</div>
+</div>
+</section>
+<!-- Stats Overlay Cards (Bento style) -->
+<section class="col-span-12 grid grid-cols-4 gap-gutter mt-8">
+<div class="bg-surface-container p-6 border border-white/5 relative group hover:border-primary-fixed-dim/30 transition-all">
+<div class="text-[10px] font-code-md text-on-surface-variant mb-2 uppercase">Core Load</div>
+<div class="text-display-lg font-headline-lg text-primary-fixed-dim">42%</div>
+<div class="mt-4 flex gap-1 h-2">
+<div class="flex-1 bg-primary-fixed-dim"></div>
+<div class="flex-1 bg-primary-fixed-dim"></div>
+<div class="flex-1 bg-primary-fixed-dim/40"></div>
+<div class="flex-1 bg-primary-fixed-dim/10"></div>
+<div class="flex-1 bg-primary-fixed-dim/10"></div>
+</div>
+</div>
+<div class="bg-surface-container p-6 border border-white/5 relative group hover:border-secondary/30 transition-all">
+<div class="text-[10px] font-code-md text-on-surface-variant mb-2 uppercase">AI Tokens</div>
+<div class="text-display-lg font-headline-lg text-secondary">1.2M</div>
+<div class="mt-4 text-[10px] font-code-md text-secondary/60">REMAINING FOR TODAY</div>
+</div>
+<div class="bg-surface-container p-6 border border-white/5 col-span-2 relative overflow-hidden group">
+<div class="relative z-10">
+<div class="text-[10px] font-code-md text-on-surface-variant mb-2 uppercase">Network Uplink</div>
+<div class="text-display-lg font-headline-lg text-on-surface">842 <span class="text-sm font-code-md">MB/S</span></div>
+</div>
+<div class="absolute bottom-0 right-0 w-full h-12 opacity-20 group-hover:opacity-40 transition-opacity">
+
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Micro-interaction Script -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropZone = document.querySelector('.group');
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('scale-[1.02]');
+                dropZone.style.borderColor = 'rgba(255, 171, 243, 0.8)';
+                dropZone.style.boxShadow = '0 0 30px rgba(255, 171, 243, 0.4)';
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('scale-[1.02]');
+                dropZone.style.borderColor = '';
+                dropZone.style.boxShadow = '';
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('scale-[1.02]');
+                alert('系统已接收文件，正在解析神经元链路...');
+            });
+
+            // AI Copy Button Interaction
+            const aiButtons = document.querySelectorAll('button:contains("WRITE AI COPY")');
+            aiButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btn.innerHTML = '<span class="material-symbols-outlined text-xs animate-spin" data-icon="sync">sync</span> GENERATING...';
+                    setTimeout(() => {
+                        btn.innerHTML = 'AI COPY WRITTEN';
+                        btn.classList.replace('text-primary-fixed-dim', 'text-tertiary-fixed-dim');
+                        btn.classList.replace('border-primary-fixed-dim', 'border-tertiary-fixed-dim');
+                    }, 2000);
+                });
+            });
+        });
+
+        // Polyfill for :contains selector if needed
+        window.addEventListener('load', () => {
+            const btns = Array.from(document.querySelectorAll('button')).filter(el => el.textContent.includes('WRITE AI COPY'));
+            btns.forEach(btn => {
+                btn.onclick = () => {
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<span class="material-symbols-outlined text-xs animate-spin" style="font-size:12px" data-icon="sync">sync</span> 正在生成...';
+                    btn.disabled = true;
+                    setTimeout(() => {
+                        btn.innerHTML = '生成成功';
+                        btn.classList.add('border-tertiary-fixed-dim', 'text-tertiary-fixed-dim');
+                        btn.classList.remove('border-primary-fixed-dim', 'text-primary-fixed-dim');
+                        btn.disabled = false;
+                    }, 1500);
+                };
+            });
+        });
+    </script>
+</body></html>
