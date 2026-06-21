@@ -517,6 +517,24 @@
       background: rgba(0, 219, 231, 0.055);
     }
 
+    .file-row.focus-pulse,
+    .panel.focus-pulse {
+      animation: focusPulse 1100ms ease;
+    }
+
+    @keyframes focusPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(42, 229, 0, 0);
+      }
+      35% {
+        border-color: rgba(42, 229, 0, 0.85);
+        box-shadow: 0 0 0 3px rgba(42, 229, 0, 0.22), 0 0 26px rgba(42, 229, 0, 0.24);
+      }
+      100% {
+        box-shadow: 0 0 18px rgba(0, 219, 231, 0.14);
+      }
+    }
+
     .thumb {
       width: 52px;
       height: 52px;
@@ -868,6 +886,126 @@
       gap: 12px;
     }
 
+    .drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 520px);
+    }
+
+    .drawer[hidden] {
+      display: none;
+    }
+
+    .drawer-scrim {
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(3px);
+    }
+
+    .drawer-panel {
+      min-width: 0;
+      height: 100vh;
+      overflow: auto;
+      border-left: 1px solid var(--line-strong);
+      background: var(--panel-strong);
+      box-shadow: -20px 0 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 12, 12, 0.96);
+      backdrop-filter: blur(12px);
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+      color: var(--blue);
+    }
+
+    .drawer-sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font: 600 11px/1.5 var(--mono);
+    }
+
+    .drawer-body {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .drawer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-start;
+    }
+
+    .record-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .record-row,
+    .setting-section {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.035);
+      padding: 12px;
+    }
+
+    .record-top,
+    .setting-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .record-name,
+    .setting-title strong {
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .record-time,
+    .setting-title span,
+    .record-meta {
+      color: var(--muted);
+      font: 600 11px/1.5 var(--mono);
+    }
+
+    .record-hash {
+      display: grid;
+      gap: 4px;
+      margin: 8px 0;
+      color: var(--text);
+      font: 600 11px/1.5 var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    .setting-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .config-summary {
+      min-height: 150px;
+      font: 600 11px/1.55 var(--mono);
+    }
+
     .switch {
       display: inline-flex;
       align-items: center;
@@ -974,6 +1112,7 @@
       .details,
       .wm-grid,
       .ai-grid,
+      .setting-grid,
       .options {
         grid-template-columns: 1fr;
       }
@@ -989,9 +1128,9 @@
       </div>
 
       <nav class="nav" aria-label="主导航">
-        <button class="nav-btn active" type="button"><span class="material-symbols-outlined">dashboard</span><span>控制台</span></button>
-        <button class="nav-btn" type="button"><span class="material-symbols-outlined">history</span><span>处理记录</span></button>
-        <button class="nav-btn" type="button"><span class="material-symbols-outlined">settings</span><span>配置</span></button>
+        <button class="nav-btn active" id="navConsoleBtn" type="button"><span class="material-symbols-outlined">dashboard</span><span>控制台</span></button>
+        <button class="nav-btn" id="navHistoryBtn" type="button"><span class="material-symbols-outlined">history</span><span>处理记录</span></button>
+        <button class="nav-btn" id="navConfigBtn" type="button"><span class="material-symbols-outlined">settings</span><span>配置</span></button>
       </nav>
 
       <div class="sidebar-footer">
@@ -1024,7 +1163,7 @@
 
       <section class="workspace">
         <div class="stack">
-          <section class="panel">
+          <section class="panel" id="mediaPanel">
             <div class="panel-head">
               <div class="panel-title">
                 <span class="material-symbols-outlined">upload_file</span>
@@ -1082,7 +1221,7 @@
             </div>
           </section>
 
-          <section class="panel">
+          <section class="panel" id="queuePanel">
             <div class="panel-head">
               <div class="panel-title">
                 <span class="material-symbols-outlined">list_alt</span>
@@ -1098,10 +1237,48 @@
               <div class="empty">等待媒体文件</div>
             </div>
           </section>
+
+          <section class="panel" id="douyinPanel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">download_for_offline</span>
+                <h3>抖音视频下载</h3>
+              </div>
+              <span class="module-code">MOD-DY-005</span>
+            </div>
+            <div class="ai-body">
+              <div class="field">
+                <label for="douyinUrl">抖音链接</label>
+                <textarea class="textarea" id="douyinUrl" placeholder="粘贴抖音分享链接，例如 https://v.douyin.com/..."></textarea>
+              </div>
+              <div class="ai-grid">
+                <div class="field">
+                  <label for="douyinQuality">下载质量</label>
+                  <select class="select" id="douyinQuality">
+                    <option value="best">最佳质量</option>
+                    <option value="mp4">优先 MP4</option>
+                    <option value="small">较小文件</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>选项</label>
+                  <label class="switch"><input id="douyinCookies" type="checkbox">使用 Chrome Cookie（失败自动重试）</label>
+                  <label class="switch"><input id="douyinAutoImport" type="checkbox" checked>下载后自动 MD5 转换并写文案</label>
+                </div>
+              </div>
+              <div class="copy-actions">
+                <button class="mini-btn" id="douyinCheckBtn" type="button"><span class="material-symbols-outlined">network_check</span>检测服务</button>
+                <button class="ghost-btn" id="douyinProbeBtn" type="button"><span class="material-symbols-outlined">travel_explore</span>解析链接</button>
+                <button class="primary-btn" id="douyinDownloadBtn" type="button"><span class="material-symbols-outlined">download</span>下载视频</button>
+              </div>
+              <div class="status-line" id="douyinStatus">DOUYIN SERVICE: NOT CHECKED</div>
+              <div class="output" id="douyinOutput">需要先启动本地下载服务：双击 md5_ai 目录里的 start_douyin_downloader.bat。仅下载你自有或已授权的视频。</div>
+            </div>
+          </section>
         </div>
 
         <aside class="stack">
-          <section class="panel">
+          <section class="panel" id="watermarkPanel">
             <div class="panel-head">
               <div class="panel-title">
                 <span class="material-symbols-outlined">movie</span>
@@ -1150,6 +1327,7 @@
                 <div class="field">
                   <label for="wmMode">处理方式</label>
                   <select class="select" id="wmMode">
+                    <option value="smart" selected>智能修补</option>
                     <option value="blur">模糊</option>
                     <option value="mosaic">马赛克</option>
                     <option value="cover">遮盖</option>
@@ -1177,6 +1355,9 @@
                 <div class="field">
                   <label for="wmSensitivity">识别灵敏度</label>
                   <div class="range-row"><span>低</span><input id="wmSensitivity" type="range" min="1" max="10" value="6"><span id="wmSensitivityVal">6</span></div>
+                </div>
+                <div class="field full">
+                  <label class="switch"><input id="wmAutoMode" type="checkbox" checked>自动推荐处理方式</label>
                 </div>
                 <div class="field">
                   <label for="wmX">X</label>
@@ -1216,7 +1397,7 @@
             </div>
           </section>
 
-          <section class="panel">
+          <section class="panel" id="copyLabPanel">
             <div class="panel-head">
               <div class="panel-title">
                 <span class="material-symbols-outlined">auto_awesome</span>
@@ -1313,23 +1494,53 @@
   </div>
 
   <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden>
+  <div class="drawer" id="sideDrawer" hidden>
+    <div class="drawer-scrim" data-drawer-close></div>
+    <section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="drawerTitle">侧栏</h2>
+          <p class="drawer-sub" id="drawerSub">READY</p>
+        </div>
+        <button class="icon-btn" id="drawerCloseBtn" type="button" title="关闭"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
       const encoder = new TextEncoder();
+      const DOUYIN_SERVER = location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:8765";
+      const HISTORY_KEY = "md5-studio-history";
+      const APP_CONFIG_KEY = "md5-studio-app-config";
       const state = {
         items: [],
+        history: loadHistory(),
         selectedId: null,
         running: false,
         wmPreview: null,
         wmPreviewToken: 0,
-        modelProvider: "custom"
+        modelProvider: "custom",
+        drawerMode: ""
       };
 
       const $ = (selector) => document.querySelector(selector);
       const els = {
         fileInput: $("#fileInput"),
+        navConsoleBtn: $("#navConsoleBtn"),
+        navHistoryBtn: $("#navHistoryBtn"),
+        navConfigBtn: $("#navConfigBtn"),
+        mediaPanel: $("#mediaPanel"),
+        queuePanel: $("#queuePanel"),
+        douyinPanel: $("#douyinPanel"),
+        watermarkPanel: $("#watermarkPanel"),
+        sideDrawer: $("#sideDrawer"),
+        drawerTitle: $("#drawerTitle"),
+        drawerSub: $("#drawerSub"),
+        drawerBody: $("#drawerBody"),
+        drawerCloseBtn: $("#drawerCloseBtn"),
         pickBtn: $("#pickBtn"),
         sidePickBtn: $("#sidePickBtn"),
         processAllBtn: $("#processAllBtn"),
@@ -1348,12 +1559,22 @@
         detailMeta: $("#detailMeta"),
         detailOld: $("#detailOld"),
         detailNew: $("#detailNew"),
+        douyinUrl: $("#douyinUrl"),
+        douyinQuality: $("#douyinQuality"),
+        douyinCookies: $("#douyinCookies"),
+        douyinAutoImport: $("#douyinAutoImport"),
+        douyinCheckBtn: $("#douyinCheckBtn"),
+        douyinProbeBtn: $("#douyinProbeBtn"),
+        douyinDownloadBtn: $("#douyinDownloadBtn"),
+        douyinStatus: $("#douyinStatus"),
+        douyinOutput: $("#douyinOutput"),
         wmStage: $("#wmStage"),
         wmMode: $("#wmMode"),
         wmPreset: $("#wmPreset"),
         wmDetectRange: $("#wmDetectRange"),
         wmSensitivity: $("#wmSensitivity"),
         wmSensitivityVal: $("#wmSensitivityVal"),
+        wmAutoMode: $("#wmAutoMode"),
         wmX: $("#wmX"),
         wmY: $("#wmY"),
         wmW: $("#wmW"),
@@ -1395,6 +1616,7 @@
         copyTextBtn: $("#copyTextBtn"),
         copyStatus: $("#copyStatus"),
         copyOutput: $("#copyOutput"),
+        copyLabPanel: $("#copyLabPanel"),
         toast: $("#toast")
       };
 
@@ -1597,6 +1819,459 @@
         return renameFile(source);
       }
 
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          return raw ? JSON.parse(raw).filter(Boolean) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function persistHistory() {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, 120)));
+      }
+
+      function historyCopyText(item, existing, extra) {
+        if (extra.copyText) return extra.copyText;
+        const output = els.copyOutput?.textContent?.trim() || "";
+        if (state.selectedId === item.id && output && !output.includes("选择处理完成的媒体")) {
+          return output;
+        }
+        return existing?.copyText || "";
+      }
+
+      function saveHistoryRecord(item, extra = {}) {
+        if (!item) return;
+        const index = state.history.findIndex((record) => record.itemId === item.id || (item.newMd5 && record.newMd5 === item.newMd5));
+        const existing = index >= 0 ? state.history[index] : null;
+        const now = Date.now();
+        const record = {
+          id: existing?.id || item.historyId || uid(),
+          itemId: item.id,
+          sourceName: sourceName(item),
+          outputName: item.outputName || "",
+          type: sourceType(item),
+          size: sourceSize(item),
+          originalMd5: item.originalMd5 || "",
+          newMd5: item.newMd5 || "",
+          status: item.status,
+          error: item.error || "",
+          cleaned: Boolean(item.cleanedBlob),
+          style: els.aiStyle?.value || els.copyMood.value,
+          platform: els.aiPlatform?.value || els.platform.value,
+          copyText: historyCopyText(item, existing, extra),
+          createdAt: existing?.createdAt || now,
+          updatedAt: now
+        };
+        item.historyId = record.id;
+        if (index >= 0) {
+          state.history.splice(index, 1);
+        }
+        state.history.unshift(record);
+        state.history = state.history.slice(0, 120);
+        persistHistory();
+        if (state.drawerMode === "history") renderHistoryDrawer();
+      }
+
+      function recordText(record) {
+        return [
+          `时间：${new Date(record.updatedAt || record.createdAt).toLocaleString()}`,
+          `源文件：${record.sourceName || "-"}`,
+          `输出文件：${record.outputName || "-"}`,
+          `类型：${record.type || "-"}`,
+          `大小：${formatBytes(record.size || 0)}`,
+          `状态：${record.status || "-"}`,
+          `原始 MD5：${record.originalMd5 || "-"}`,
+          `新 MD5：${record.newMd5 || "-"}`,
+          record.copyText ? `文案：\n${record.copyText}` : ""
+        ].filter(Boolean).join("\n");
+      }
+
+      function downloadJson(name, payload) {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function statusLabel(status) {
+        return {
+          done: "完成",
+          error: "失败",
+          processing: "处理中",
+          pending: "待处理"
+        }[status] || status || "-";
+      }
+
+      function historyRowHtml(record) {
+        const liveItem = state.items.find((item) => item.id === record.itemId || item.newMd5 === record.newMd5);
+        const copyPreview = record.copyText ? record.copyText.replace(/\s+/g, " ").slice(0, 82) : "暂无文案";
+        return `
+          <article class="record-row" data-record-id="${record.id}">
+            <div class="record-top">
+              <div>
+                <div class="record-name">${escapeHtml(record.outputName || record.sourceName || "未命名记录")}</div>
+                <div class="record-meta">${escapeHtml(record.type || "-")} / ${formatBytes(record.size || 0)} / ${statusLabel(record.status)}</div>
+              </div>
+              <div class="record-time">${new Date(record.updatedAt || record.createdAt).toLocaleString()}</div>
+            </div>
+            <div class="record-hash">
+              <span>Original: ${escapeHtml(record.originalMd5 || "-")}</span>
+              <span>New: ${escapeHtml(record.newMd5 || "-")}</span>
+            </div>
+            <div class="record-meta">${escapeHtml(copyPreview)}${record.copyText && record.copyText.length > 82 ? "..." : ""}</div>
+            <div class="drawer-actions">
+              <button class="mini-btn" type="button" data-history-action="locate" data-record-id="${record.id}" ${liveItem ? "" : "disabled"}><span class="material-symbols-outlined">my_location</span>定位</button>
+              <button class="mini-btn" type="button" data-history-action="copy" data-record-id="${record.id}"><span class="material-symbols-outlined">content_copy</span>复制</button>
+              <button class="mini-btn" type="button" data-history-action="export-one" data-record-id="${record.id}"><span class="material-symbols-outlined">download</span>导出</button>
+              <button class="mini-btn danger-btn" type="button" data-history-action="remove" data-record-id="${record.id}"><span class="material-symbols-outlined">delete</span>删除</button>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderHistoryDrawer() {
+        const done = state.history.filter((record) => record.status === "done").length;
+        els.drawerSub.textContent = `${state.history.length} 条记录 / ${done} 条完成`;
+        els.drawerBody.innerHTML = `
+          <div class="drawer-actions">
+            <button class="primary-btn" type="button" data-history-action="export-all"><span class="material-symbols-outlined">download</span>导出全部</button>
+            <button class="ghost-btn" type="button" data-history-action="copy-all"><span class="material-symbols-outlined">content_copy</span>复制全部</button>
+            <button class="mini-btn danger-btn" type="button" data-history-action="clear"><span class="material-symbols-outlined">delete_sweep</span>清空记录</button>
+          </div>
+          <div class="record-list">
+            ${state.history.length ? state.history.map(historyRowHtml).join("") : '<div class="empty">暂无处理记录。完成一次 MD5 转换后会自动写入这里。</div>'}
+          </div>
+        `;
+      }
+
+      function currentAppConfig() {
+        return {
+          version: 1,
+          savedAt: Date.now(),
+          md5: {
+            saltSize: els.saltSize.value,
+            nameSuffix: els.nameSuffix.value,
+            copyMood: els.copyMood.value,
+            platform: els.platform.value
+          },
+          douyin: {
+            quality: els.douyinQuality.value,
+            cookies: els.douyinCookies.checked,
+            autoImport: els.douyinAutoImport.checked
+          },
+          watermark: {
+            mode: els.wmMode.value,
+            preset: els.wmPreset.value,
+            detectRange: els.wmDetectRange.value,
+            sensitivity: els.wmSensitivity.value,
+            autoMode: els.wmAutoMode.checked,
+            x: els.wmX.value,
+            y: els.wmY.value,
+            w: els.wmW.value,
+            h: els.wmH.value,
+            strength: els.wmStrength.value,
+            color: els.wmColor.value,
+            label: els.wmLabel.value
+          },
+          copy: {
+            style: els.aiStyle.value,
+            platform: els.aiPlatform.value,
+            sellingPoints: els.sellingPoints.value,
+            useApi: els.useApi.checked
+          },
+          model: modelConfig()
+        };
+      }
+
+      function applyAppConfig(config) {
+        if (!config || typeof config !== "object") throw new Error("配置格式不正确");
+        const md5 = config.md5 || {};
+        const douyin = config.douyin || {};
+        const wm = config.watermark || {};
+        const copy = config.copy || {};
+        const model = config.model || {};
+
+        if (md5.saltSize) els.saltSize.value = md5.saltSize;
+        if (md5.nameSuffix !== undefined) els.nameSuffix.value = md5.nameSuffix;
+        if (md5.copyMood) els.copyMood.value = md5.copyMood;
+        if (md5.platform) els.platform.value = md5.platform;
+        if (douyin.quality) els.douyinQuality.value = douyin.quality;
+        if (douyin.cookies !== undefined) els.douyinCookies.checked = Boolean(douyin.cookies);
+        if (douyin.autoImport !== undefined) els.douyinAutoImport.checked = Boolean(douyin.autoImport);
+        if (wm.mode) els.wmMode.value = wm.mode;
+        if (wm.preset) els.wmPreset.value = wm.preset;
+        if (wm.detectRange) els.wmDetectRange.value = wm.detectRange;
+        if (wm.sensitivity) els.wmSensitivity.value = wm.sensitivity;
+        if (wm.autoMode !== undefined) els.wmAutoMode.checked = Boolean(wm.autoMode);
+        if (wm.x !== undefined) els.wmX.value = wm.x;
+        if (wm.y !== undefined) els.wmY.value = wm.y;
+        if (wm.w !== undefined) els.wmW.value = wm.w;
+        if (wm.h !== undefined) els.wmH.value = wm.h;
+        if (wm.strength !== undefined) els.wmStrength.value = wm.strength;
+        if (wm.color) els.wmColor.value = wm.color;
+        if (wm.label !== undefined) els.wmLabel.value = wm.label;
+        if (copy.style) els.aiStyle.value = copy.style;
+        if (copy.platform) els.aiPlatform.value = copy.platform;
+        if (copy.sellingPoints !== undefined) els.sellingPoints.value = copy.sellingPoints;
+        if (copy.useApi !== undefined) els.useApi.checked = Boolean(copy.useApi);
+        if (model.provider) state.modelProvider = model.provider;
+        if (model.baseUrl !== undefined) els.apiBaseUrl.value = model.baseUrl;
+        if (model.path !== undefined) els.apiPath.value = model.path || "/v1/chat/completions";
+        if (model.model !== undefined) els.apiModel.value = model.model;
+        if (model.temperature !== undefined) els.apiTemperature.value = model.temperature;
+        if (model.key !== undefined) els.apiKey.value = model.key;
+        if (model.systemPrompt !== undefined) els.systemPrompt.value = model.systemPrompt;
+
+        els.modelPresets.querySelectorAll("button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.provider === state.modelProvider);
+        });
+        syncWatermarkControls();
+        renderWatermarkPreview();
+        refreshMetrics();
+      }
+
+      function saveAppConfig() {
+        const config = currentAppConfig();
+        localStorage.setItem(APP_CONFIG_KEY, JSON.stringify(config));
+        saveModelConfig();
+        if (state.drawerMode === "config") renderConfigDrawer();
+        showToast("配置已保存");
+      }
+
+      function loadAppConfig(silent = false) {
+        const raw = localStorage.getItem(APP_CONFIG_KEY);
+        if (!raw) {
+          if (!silent) showToast("暂无已保存配置");
+          return false;
+        }
+        try {
+          applyAppConfig(JSON.parse(raw));
+          if (state.drawerMode === "config") renderConfigDrawer();
+          if (!silent) showToast("配置已读取");
+          return true;
+        } catch (error) {
+          if (!silent) showToast(`配置读取失败：${error.message || error}`);
+          return false;
+        }
+      }
+
+      function configSummary() {
+        const config = currentAppConfig();
+        const keyState = config.model.key ? `${config.model.key.slice(0, 4)}...${config.model.key.slice(-4)}` : "未填写";
+        return [
+          `MD5 改写强度：${config.md5.saltSize} bytes`,
+          `文件后缀：${config.md5.nameSuffix || "-"}`,
+          `默认平台 / 风格：${config.md5.platform} / ${config.md5.copyMood}`,
+          `抖音下载：${config.douyin.quality} / Cookie ${config.douyin.cookies ? "开" : "关"} / 自动链路 ${config.douyin.autoImport ? "开" : "关"}`,
+          `去水印：${config.watermark.mode} / ${config.watermark.detectRange} / 灵敏度 ${config.watermark.sensitivity}`,
+          `大模型：${config.copy.useApi ? "启用" : "未启用"} / ${config.model.provider || "custom"} / ${config.model.model || "未配置"}`,
+          `API Key：${keyState}`
+        ].join("\n");
+      }
+
+      function renderConfigDrawer() {
+        els.drawerSub.textContent = "保存、读取、导入导出当前工作流设置";
+        els.drawerBody.innerHTML = `
+          <section class="setting-section">
+            <div class="setting-title">
+              <strong>当前配置摘要</strong>
+              <span>${new Date().toLocaleString()}</span>
+            </div>
+            <div class="output config-summary">${escapeHtml(configSummary())}</div>
+          </section>
+          <section class="setting-section">
+            <div class="setting-title">
+              <strong>配置文件</strong>
+              <span>LOCAL / JSON</span>
+            </div>
+            <div class="drawer-actions">
+              <button class="primary-btn" type="button" data-config-action="save"><span class="material-symbols-outlined">save</span>保存当前配置</button>
+              <button class="ghost-btn" type="button" data-config-action="load"><span class="material-symbols-outlined">folder_open</span>读取已保存</button>
+              <button class="mini-btn" type="button" data-config-action="export"><span class="material-symbols-outlined">download</span>导出 JSON</button>
+              <button class="mini-btn" type="button" data-config-action="import"><span class="material-symbols-outlined">upload_file</span>导入 JSON</button>
+            </div>
+          </section>
+          <section class="setting-section">
+            <div class="setting-title">
+              <strong>快速定位</strong>
+              <span>JUMP</span>
+            </div>
+            <div class="setting-grid">
+              <button class="mini-btn" type="button" data-config-action="jump-md5"><span class="material-symbols-outlined">upload_file</span>MD5 设置</button>
+              <button class="mini-btn" type="button" data-config-action="jump-douyin"><span class="material-symbols-outlined">download_for_offline</span>抖音下载</button>
+              <button class="mini-btn" type="button" data-config-action="jump-watermark"><span class="material-symbols-outlined">auto_fix_high</span>去水印</button>
+              <button class="mini-btn" type="button" data-config-action="jump-ai"><span class="material-symbols-outlined">auto_awesome</span>大模型文案</button>
+            </div>
+          </section>
+          <section class="setting-section">
+            <div class="setting-title">
+              <strong>服务检测</strong>
+              <span>DOUYIN</span>
+            </div>
+            <div class="drawer-actions">
+              <button class="ghost-btn" type="button" data-config-action="check-douyin"><span class="material-symbols-outlined">network_check</span>检测下载服务</button>
+              <button class="ghost-btn" type="button" data-config-action="test-model"><span class="material-symbols-outlined">hub</span>测试大模型</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function setActiveNav(mode) {
+        els.navConsoleBtn.classList.toggle("active", mode === "console");
+        els.navHistoryBtn.classList.toggle("active", mode === "history");
+        els.navConfigBtn.classList.toggle("active", mode === "config");
+      }
+
+      function openDrawer(mode, title) {
+        state.drawerMode = mode;
+        els.drawerTitle.textContent = title;
+        els.sideDrawer.hidden = false;
+        setActiveNav(mode);
+      }
+
+      function closeDrawer() {
+        els.sideDrawer.hidden = true;
+        state.drawerMode = "";
+        setActiveNav("console");
+      }
+
+      function openHistoryDrawer() {
+        openDrawer("history", "处理记录");
+        renderHistoryDrawer();
+      }
+
+      function openConfigDrawer() {
+        openDrawer("config", "配置中心");
+        renderConfigDrawer();
+      }
+
+      function jumpToPanel(panel, message) {
+        closeDrawer();
+        panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (panel) {
+          panel.classList.add("focus-pulse");
+          window.setTimeout(() => panel.classList.remove("focus-pulse"), 1200);
+        }
+        if (message) showToast(message);
+      }
+
+      function importAppConfig() {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "application/json,.json";
+        input.addEventListener("change", async () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const config = JSON.parse(text);
+            applyAppConfig(config);
+            localStorage.setItem(APP_CONFIG_KEY, JSON.stringify(config));
+            renderConfigDrawer();
+            showToast("配置已导入");
+          } catch (error) {
+            showToast(`导入失败：${error.message || error}`);
+          }
+        }, { once: true });
+        input.click();
+      }
+
+      async function handleHistoryAction(action, id) {
+        const record = state.history.find((entry) => entry.id === id);
+        if (action === "export-all") {
+          downloadJson(`md5-history-${Date.now()}.json`, state.history);
+          return;
+        }
+        if (action === "copy-all") {
+          await navigator.clipboard.writeText(state.history.map(recordText).join("\n\n---\n\n"));
+          showToast("处理记录已复制");
+          return;
+        }
+        if (action === "clear") {
+          if (!state.history.length || !confirm("确认清空全部处理记录？")) return;
+          state.history = [];
+          persistHistory();
+          renderHistoryDrawer();
+          showToast("处理记录已清空");
+          return;
+        }
+        if (!record) return;
+        if (action === "locate") {
+          const item = state.items.find((entry) => entry.id === record.itemId || entry.newMd5 === record.newMd5);
+          if (item) {
+            closeDrawer();
+            jumpToMd5Item(item);
+          } else {
+            showToast("这条历史记录不包含原文件，请重新导入素材");
+          }
+          return;
+        }
+        if (action === "copy") {
+          await navigator.clipboard.writeText(recordText(record));
+          showToast("记录已复制");
+          return;
+        }
+        if (action === "export-one") {
+          downloadJson(`md5-record-${record.id}.json`, record);
+          return;
+        }
+        if (action === "remove") {
+          state.history = state.history.filter((entry) => entry.id !== record.id);
+          persistHistory();
+          renderHistoryDrawer();
+          showToast("记录已删除");
+        }
+      }
+
+      async function handleConfigAction(action) {
+        if (action === "save") {
+          saveAppConfig();
+        } else if (action === "load") {
+          loadAppConfig();
+        } else if (action === "export") {
+          downloadJson(`md5-studio-config-${Date.now()}.json`, currentAppConfig());
+        } else if (action === "import") {
+          importAppConfig();
+        } else if (action === "jump-md5") {
+          jumpToPanel(els.mediaPanel, "已跳到 MD5 设置");
+        } else if (action === "jump-douyin") {
+          jumpToPanel(els.douyinPanel, "已跳到抖音下载配置");
+        } else if (action === "jump-watermark") {
+          jumpToPanel(els.watermarkPanel, "已跳到去水印配置");
+        } else if (action === "jump-ai") {
+          jumpToPanel(els.copyLabPanel, "已跳到大模型文案配置");
+        } else if (action === "check-douyin") {
+          await checkDouyinService();
+          renderConfigDrawer();
+        } else if (action === "test-model") {
+          await testModelConnection();
+          renderConfigDrawer();
+        }
+      }
+
+      function handleDrawerClick(event) {
+        if (event.target.closest("[data-drawer-close]") || event.target.closest("#drawerCloseBtn")) {
+          closeDrawer();
+          return;
+        }
+        const historyButton = event.target.closest("[data-history-action]");
+        if (historyButton) {
+          handleHistoryAction(historyButton.dataset.historyAction, historyButton.dataset.recordId);
+          return;
+        }
+        const configButton = event.target.closest("[data-config-action]");
+        if (configButton) {
+          handleConfigAction(configButton.dataset.configAction);
+        }
+      }
+
       async function updateMd5FromBlob(ctx, blob, onProgress, start, span) {
         let loaded = 0;
         if (blob.stream) {
@@ -1670,15 +2345,18 @@
         };
       }
 
-      function addFiles(files) {
+      function addFiles(files, options = {}) {
         const incoming = Array.from(files).map(createItem).filter(Boolean);
-        if (!incoming.length) return;
+        if (!incoming.length) return [];
         state.items.push(...incoming);
-        if (!state.selectedId) {
+        if (!state.selectedId || options.selectFirst) {
           state.selectedId = incoming[0].id;
         }
         render();
-        processAll();
+        if (options.autoProcess !== false) {
+          processAll();
+        }
+        return incoming;
       }
 
       async function processItem(item) {
@@ -1727,6 +2405,9 @@
           item.status = "error";
           item.error = error.message || String(error);
           item.progress = 0;
+        }
+        if (item.status === "done" || item.status === "error") {
+          saveHistoryRecord(item);
         }
         render();
         updateSystemStatus();
@@ -1849,6 +2530,21 @@
       function selectItem(id) {
         state.selectedId = id;
         render();
+      }
+
+      function jumpToMd5Item(item) {
+        if (!item) return;
+        state.selectedId = item.id;
+        render();
+        requestAnimationFrame(() => {
+          const row = document.getElementById(`row-${item.id}`);
+          const target = row || els.queue;
+          target?.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (row) {
+            row.classList.add("focus-pulse");
+            window.setTimeout(() => row.classList.remove("focus-pulse"), 1200);
+          }
+        });
       }
 
       function removeItem(id) {
@@ -2152,6 +2848,36 @@
         renderWatermarkPreview();
       }
 
+      function recommendWatermarkEffect(det) {
+        const touchesEdge = det.x < 4 || det.y < 4 || det.x + det.w > 96 || det.y + det.h > 96;
+        const area = det.w * det.h;
+        let mode = "smart";
+        let strength = Math.max(6, Math.min(16, Math.round(5 + det.confidence / 10)));
+        let reason = "智能修补";
+
+        if (touchesEdge && area < 360 && (det.y + det.h > 92 || det.y < 8)) {
+          mode = "crop";
+          strength = 8;
+          reason = "水印贴边，裁剪最干净";
+        } else if (det.confidence < 45) {
+          mode = "mosaic";
+          strength = 10;
+          reason = "低置信度，使用马赛克保守处理";
+        } else if (area > 950) {
+          mode = "blur";
+          strength = 14;
+          reason = "区域较大，使用模糊降低痕迹";
+        }
+
+        if (els.wmAutoMode.checked) {
+          els.wmMode.value = mode;
+          els.wmStrength.value = strength;
+          syncWatermarkControls();
+          renderWatermarkPreview();
+        }
+        return { mode, strength, reason };
+      }
+
       function seekVideo(video, time) {
         return new Promise((resolve) => {
           const done = () => {
@@ -2209,8 +2935,9 @@
           const det = await detectWatermarkForItem(item);
           if (!det) throw new Error("未识别到水印区域");
           applyDetectedRegion(det);
+          const recommendation = recommendWatermarkEffect(det);
           const note = det.confidence < 45 ? "低置信度，请检查框选区域" : `${regionName(det)}区域`;
-          els.wmStatus.textContent = `AUTO DETECT ${note} / ${det.confidence}%`;
+          els.wmStatus.textContent = `AUTO DETECT ${note} / ${det.confidence}% / ${recommendation.reason}`;
           if (applyAfter) {
             await applyWatermarkToSelected();
           }
@@ -2247,6 +2974,78 @@
         return { x: Math.min(width - 1, rect.x + rect.w), y: 0, w: Math.max(1, width - rect.x - rect.w), h: height };
       }
 
+      function softBlendPatch(ctx, patch, rect, feather = 10) {
+        const source = ctx.getImageData(rect.x, rect.y, rect.w, rect.h);
+        const result = ctx.createImageData(rect.w, rect.h);
+        const maxFeather = Math.max(1, Math.min(feather, Math.floor(Math.min(rect.w, rect.h) / 2)));
+        for (let y = 0; y < rect.h; y++) {
+          for (let x = 0; x < rect.w; x++) {
+            const index = (y * rect.w + x) * 4;
+            const dist = Math.min(x, y, rect.w - 1 - x, rect.h - 1 - y);
+            const t = Math.max(0, Math.min(1, dist / maxFeather));
+            const alpha = t * t * (3 - 2 * t);
+            result.data[index] = source.data[index] * (1 - alpha) + patch.data[index] * alpha;
+            result.data[index + 1] = source.data[index + 1] * (1 - alpha) + patch.data[index + 1] * alpha;
+            result.data[index + 2] = source.data[index + 2] * (1 - alpha) + patch.data[index + 2] * alpha;
+            result.data[index + 3] = 255;
+          }
+        }
+        ctx.putImageData(result, rect.x, rect.y);
+      }
+
+      function edgePixel(image, width, height, x, y) {
+        const px = Math.max(0, Math.min(width - 1, x));
+        const py = Math.max(0, Math.min(height - 1, y));
+        const index = (py * width + px) * 4;
+        return [image.data[index], image.data[index + 1], image.data[index + 2]];
+      }
+
+      function smartRepairRegion(ctx, rect, settings) {
+        const canvas = ctx.canvas;
+        const full = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const patch = ctx.createImageData(rect.w, rect.h);
+        const radius = Math.max(2, Math.round(settings.strength / 2));
+
+        for (let y = 0; y < rect.h; y++) {
+          for (let x = 0; x < rect.w; x++) {
+            const gx = rect.x + x;
+            const gy = rect.y + y;
+            const left = edgePixel(full, canvas.width, canvas.height, rect.x - radius, gy);
+            const right = edgePixel(full, canvas.width, canvas.height, rect.x + rect.w + radius, gy);
+            const top = edgePixel(full, canvas.width, canvas.height, gx, rect.y - radius);
+            const bottom = edgePixel(full, canvas.width, canvas.height, gx, rect.y + rect.h + radius);
+            const wxL = (rect.w - x) / rect.w;
+            const wxR = x / rect.w;
+            const wyT = (rect.h - y) / rect.h;
+            const wyB = y / rect.h;
+            const horizontalWeight = Math.max(0.2, 1 - Math.abs(y / rect.h - 0.5));
+            const verticalWeight = Math.max(0.2, 1 - Math.abs(x / rect.w - 0.5));
+            const total = (wxL + wxR) * horizontalWeight + (wyT + wyB) * verticalWeight;
+            const index = (y * rect.w + x) * 4;
+
+            for (let c = 0; c < 3; c++) {
+              const value = (
+                (left[c] * wxL + right[c] * wxR) * horizontalWeight +
+                (top[c] * wyT + bottom[c] * wyB) * verticalWeight
+              ) / total;
+              const noise = ((gx * 13 + gy * 17 + c * 23) % 9) - 4;
+              patch.data[index + c] = Math.max(0, Math.min(255, value + noise));
+            }
+            patch.data[index + 3] = 255;
+          }
+        }
+
+        const temp = document.createElement("canvas");
+        temp.width = rect.w;
+        temp.height = rect.h;
+        const tempCtx = temp.getContext("2d", { willReadFrequently: true });
+        tempCtx.putImageData(patch, 0, 0);
+        tempCtx.filter = `blur(${Math.max(1, Math.round(settings.strength / 3))}px)`;
+        tempCtx.drawImage(temp, 0, 0);
+        const smoothed = tempCtx.getImageData(0, 0, rect.w, rect.h);
+        softBlendPatch(ctx, smoothed, rect, Math.max(8, settings.strength * 1.2));
+      }
+
       function applyWatermarkEffect(ctx, rect, settings) {
         const { x, y, w, h } = rect;
         if (settings.mode === "cover") {
@@ -2254,6 +3053,11 @@
           ctx.fillStyle = settings.color;
           ctx.fillRect(x, y, w, h);
           ctx.restore();
+          return;
+        }
+
+        if (settings.mode === "smart") {
+          smartRepairRegion(ctx, rect, settings);
           return;
         }
 
@@ -2888,16 +3692,34 @@
         }
         els.copyStatus.textContent = els.useApi.checked ? "AI REQUEST RUNNING" : "LOCAL COPY ENGINE RUNNING";
         els.generateCopyBtn.disabled = true;
+        let copyText = "";
         try {
-          const text = els.useApi.checked ? await callAiApi() : localCopy();
-          els.copyOutput.textContent = text;
+          copyText = els.useApi.checked ? await callAiApi() : localCopy();
+          els.copyOutput.textContent = copyText;
           els.copyStatus.textContent = els.useApi.checked ? "AI COPY READY" : "LOCAL COPY READY";
         } catch (error) {
-          els.copyOutput.textContent = localCopy();
+          copyText = localCopy();
+          els.copyOutput.textContent = copyText;
           els.copyStatus.textContent = `API FALLBACK: ${error.message || error}`;
         } finally {
+          if (copyText) saveHistoryRecord(selected, { copyText });
           els.generateCopyBtn.disabled = false;
         }
+      }
+
+      async function autoWriteCopyForItem(item) {
+        if (!item || !sourceType(item).startsWith("video/")) return;
+        state.selectedId = item.id;
+        render();
+        els.copyStatus.textContent = "AUTO COPY WRITING";
+        requestAnimationFrame(() => {
+          els.copyLabPanel?.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (els.copyLabPanel) {
+            els.copyLabPanel.classList.add("focus-pulse");
+            window.setTimeout(() => els.copyLabPanel.classList.remove("focus-pulse"), 1200);
+          }
+        });
+        await generateCopy();
       }
 
       async function copyText() {
@@ -2910,6 +3732,164 @@
         showToast("文案已复制");
       }
 
+      function douyinPayload() {
+        return {
+          url: els.douyinUrl.value.trim(),
+          quality: els.douyinQuality.value,
+          cookies_from_browser: els.douyinCookies.checked
+        };
+      }
+
+      function serviceUrl(path) {
+        return new URL(path, DOUYIN_SERVER).href;
+      }
+
+      function renderDouyinInfo(data, mode) {
+        if (!data || !data.success) {
+          const lines = [data?.error || "操作失败"];
+          if (data?.hint) lines.push("", `建议：${data.hint}`);
+          if (data?.cookie_error) lines.push("", `Chrome Cookie 原始错误：${data.cookie_error}`);
+          els.douyinOutput.textContent = lines.join("\n");
+          return;
+        }
+        const info = data.info || {};
+        const file = data.file;
+        const currentUrl = els.douyinUrl.value.trim();
+        const normalizedUrl = data.normalized_url && data.normalized_url !== currentUrl ? data.normalized_url : "";
+        const lines = [
+          mode === "download" ? "下载完成" : "解析完成",
+          "",
+          `标题：${info.title || "-"}`,
+          `作者：${info.uploader || "-"}`,
+          `时长：${info.duration || 0} 秒`,
+          `链接：${info.webpage_url || currentUrl}`,
+        ];
+        if (normalizedUrl) {
+          lines.push(`转换后链接：${normalizedUrl}`);
+          els.douyinUrl.value = normalizedUrl;
+        }
+        if (data.warning) {
+          lines.push("", `提示：${data.warning}`);
+        }
+        if (file) {
+          lines.push("", `文件：${file.name}`, `大小：${file.size_mb} MB`, `路径：${file.path}`, `下载：${serviceUrl(file.download_url)}`);
+        }
+        els.douyinOutput.textContent = lines.join("\n");
+      }
+
+      async function checkDouyinService(silent = false) {
+        try {
+          const response = await fetch(`${DOUYIN_SERVER}/health`, { method: "GET" });
+          const data = await response.json();
+          if (!data.success) throw new Error(data.error || "service error");
+          els.douyinStatus.textContent = `DOUYIN SERVICE ONLINE / yt-dlp ${data.yt_dlp || "-"}`;
+          if (!silent || els.douyinOutput.textContent.includes("需要先启动")) {
+            els.douyinOutput.textContent = `服务已连接\n下载目录：${data.download_dir}`;
+          }
+          return true;
+        } catch (error) {
+          els.douyinStatus.textContent = "DOUYIN SERVICE OFFLINE";
+          if (!silent) {
+            els.douyinOutput.textContent = [
+              "本地下载服务未启动。",
+              "",
+              "启动方式：",
+              "1. 打开 md5_ai 目录",
+              "2. 双击 start_douyin_downloader.bat",
+              "3. 回到网页点击“检测服务”",
+              "",
+              `错误：${error.message || error}`
+            ].join("\n");
+          }
+          return false;
+        }
+      }
+
+      async function probeDouyinLink() {
+        const payload = douyinPayload();
+        if (!payload.url) {
+          showToast("请先粘贴抖音链接");
+          return;
+        }
+        els.douyinProbeBtn.disabled = true;
+        els.douyinStatus.textContent = "DOUYIN PROBING";
+        try {
+          const response = await fetch(`${DOUYIN_SERVER}/probe`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json();
+          renderDouyinInfo(data, "probe");
+          els.douyinStatus.textContent = data.success ? "DOUYIN PROBE READY" : "DOUYIN PROBE FAILED";
+        } catch (error) {
+          els.douyinStatus.textContent = "DOUYIN PROBE ERROR";
+          els.douyinOutput.textContent = `解析失败：${error.message || error}`;
+        } finally {
+          els.douyinProbeBtn.disabled = false;
+        }
+      }
+
+      async function importDownloadedFile(file, options = {}) {
+        if (!file?.download_url) return;
+        const response = await fetch(serviceUrl(file.download_url));
+        if (!response.ok) throw new Error(`无法读取下载文件：HTTP ${response.status}`);
+        const blob = await response.blob();
+        const mediaFile = new File([blob], file.name || "douyin_video.mp4", { type: blob.type || "video/mp4" });
+        const [item] = addFiles([mediaFile], { autoProcess: false, selectFirst: true });
+        if (item && options.autoProcess !== false) {
+          jumpToMd5Item(item);
+          await processItem(item);
+          jumpToMd5Item(item);
+          if (item.status === "done") {
+            await autoWriteCopyForItem(item);
+          }
+        }
+        return item;
+      }
+
+      async function downloadDouyinVideo() {
+        const payload = douyinPayload();
+        if (!payload.url) {
+          showToast("请先粘贴抖音链接");
+          return;
+        }
+        els.douyinDownloadBtn.disabled = true;
+        els.douyinStatus.textContent = "DOUYIN DOWNLOADING";
+        els.douyinOutput.textContent = "正在下载，请保持本地下载服务运行。公开视频通常较快，需要登录的链接请勾选 Chrome Cookie。";
+        try {
+          const response = await fetch(`${DOUYIN_SERVER}/download`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json();
+          renderDouyinInfo(data, "download");
+          if (!data.success) {
+            els.douyinStatus.textContent = "DOUYIN DOWNLOAD FAILED";
+            return;
+          }
+          els.douyinStatus.textContent = "DOUYIN DOWNLOAD READY";
+          if (els.douyinAutoImport.checked && data.file) {
+            els.douyinStatus.textContent = "IMPORTING TO MD5";
+            const item = await importDownloadedFile(data.file, { autoProcess: true });
+            if (item?.status === "done") {
+              els.douyinStatus.textContent = "MD5 AND COPY COMPLETE";
+              els.douyinOutput.textContent += `\n\n已自动导入、完成 MD5 转换并写好文案：${item.outputName}\n新 MD5：${item.newMd5 || "-"}`;
+              showToast("抖音视频已完成 MD5 转换并写好文案");
+            } else if (item?.status === "error") {
+              els.douyinStatus.textContent = "MD5 CONVERSION FAILED";
+              els.douyinOutput.textContent += `\n\n视频已下载，但 MD5 转换失败：${item.error || "-"}`;
+            }
+          }
+        } catch (error) {
+          els.douyinStatus.textContent = "DOUYIN DOWNLOAD ERROR";
+          els.douyinOutput.textContent = `下载失败：${error.message || error}`;
+        } finally {
+          els.douyinDownloadBtn.disabled = false;
+        }
+      }
+
       function showToast(message) {
         els.toast.textContent = message;
         els.toast.classList.add("show");
@@ -2917,6 +3897,17 @@
         showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 2200);
       }
 
+      els.navConsoleBtn.addEventListener("click", () => {
+        closeDrawer();
+        setActiveNav("console");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      els.navHistoryBtn.addEventListener("click", openHistoryDrawer);
+      els.navConfigBtn.addEventListener("click", openConfigDrawer);
+      els.sideDrawer.addEventListener("click", handleDrawerClick);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !els.sideDrawer.hidden) closeDrawer();
+      });
       els.pickBtn.addEventListener("click", () => els.fileInput.click());
       els.sidePickBtn.addEventListener("click", () => els.fileInput.click());
       els.fileInput.addEventListener("change", (event) => {
@@ -2928,6 +3919,9 @@
       els.copyHashesBtn.addEventListener("click", copyHashes);
       els.clearBtn.addEventListener("click", clearAll);
       els.saltSize.addEventListener("change", refreshMetrics);
+      els.douyinCheckBtn.addEventListener("click", () => checkDouyinService());
+      els.douyinProbeBtn.addEventListener("click", probeDouyinLink);
+      els.douyinDownloadBtn.addEventListener("click", downloadDouyinVideo);
       [els.wmX, els.wmY, els.wmW, els.wmH, els.wmStrength, els.wmMode, els.wmColor].forEach((control) => {
         control.addEventListener("input", () => {
           els.wmPreset.value = "custom";
@@ -2973,6 +3967,8 @@
       });
 
       loadModelConfig(true);
+      loadAppConfig(true);
+      checkDouyinService(true);
       syncWatermarkControls();
       render();
       updateSystemStatus();

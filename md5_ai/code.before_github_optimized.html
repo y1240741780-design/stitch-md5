@@ -1,0 +1,2982 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MD5 Studio - 媒体改写与 AI 文案</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --panel: rgba(10, 10, 10, 0.84);
+      --panel-strong: rgba(18, 18, 18, 0.94);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-strong: rgba(116, 245, 255, 0.44);
+      --text: #e5e2e1;
+      --muted: #9faeaf;
+      --blue: #00dbe7;
+      --blue-soft: rgba(0, 219, 231, 0.12);
+      --pink: #ffabf3;
+      --green: #2ae500;
+      --amber: #ffd166;
+      --red: #ff6b6b;
+      --black: #020202;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: var(--sans);
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 32px 32px;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined";
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-block;
+      text-transform: none;
+      letter-spacing: 0;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+      font-feature-settings: "liga";
+      -webkit-font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+      flex: 0 0 auto;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 18px;
+      border-right: 1px solid var(--line);
+      background: rgba(9, 9, 9, 0.9);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 6px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 29px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+      color: var(--blue);
+      text-shadow: 0 0 14px rgba(0, 219, 231, 0.45);
+    }
+
+    .brand-sub {
+      margin: 0;
+      color: var(--muted);
+      font: 500 11px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav-btn,
+    .ghost-btn,
+    .primary-btn,
+    .icon-btn,
+    .mini-btn {
+      border: 1px solid var(--line);
+      background: #080808;
+      color: var(--text);
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+    }
+
+    .nav-btn {
+      justify-content: flex-start;
+      width: 100%;
+      font: 600 13px/1 var(--sans);
+      color: var(--muted);
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .nav-btn.active {
+      color: var(--blue);
+      border-left: 3px solid var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .nav-btn:hover,
+    .ghost-btn:hover,
+    .mini-btn:hover,
+    .icon-btn:hover {
+      color: var(--blue);
+      border-color: var(--line-strong);
+      box-shadow: 0 0 12px rgba(0, 219, 231, 0.16);
+    }
+
+    .primary-btn {
+      border-color: var(--blue);
+      color: #001114;
+      background: var(--blue);
+      font-weight: 800;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 18px rgba(0, 219, 231, 0.32);
+    }
+
+    .danger-btn:hover {
+      color: var(--red);
+      border-color: rgba(255, 107, 107, 0.5);
+    }
+
+    .icon-btn {
+      width: 42px;
+      min-height: 42px;
+      padding: 0;
+    }
+
+    .mini-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: grid;
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .health {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font: 500 12px/1.2 var(--mono);
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(42, 229, 0, 0.8);
+    }
+
+    .main {
+      min-width: 0;
+      padding: 22px;
+    }
+
+    .topbar {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      padding: 13px 16px;
+      margin-bottom: 16px;
+    }
+
+    .top-title {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .top-title h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .top-title p {
+      margin: 0;
+      color: var(--muted);
+      font: 500 12px/1.2 var(--mono);
+    }
+
+    .top-metrics {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .metric {
+      min-width: 116px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font: 500 10px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      margin-top: 5px;
+      color: var(--blue);
+      font: 800 18px/1 var(--sans);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.65fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .panel-title h3 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .module-code {
+      color: rgba(255, 255, 255, 0.34);
+      font: 500 10px/1 var(--mono);
+      white-space: nowrap;
+    }
+
+    .drop-zone {
+      min-height: 266px;
+      margin: 14px;
+      border: 1px dashed rgba(0, 219, 231, 0.55);
+      background:
+        linear-gradient(90deg, rgba(0, 219, 231, 0.08), transparent 30%, rgba(255, 171, 243, 0.06)),
+        rgba(0, 0, 0, 0.26);
+      position: relative;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .drop-zone::before,
+    .drop-zone::after {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: var(--blue);
+      border-style: solid;
+      opacity: 0.8;
+    }
+
+    .drop-zone::before {
+      left: -1px;
+      top: -1px;
+      border-width: 2px 0 0 2px;
+    }
+
+    .drop-zone::after {
+      right: -1px;
+      bottom: -1px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .drop-zone.dragging {
+      border-color: var(--pink);
+      box-shadow: inset 0 0 26px rgba(255, 171, 243, 0.18), 0 0 22px rgba(255, 171, 243, 0.18);
+    }
+
+    .drop-inner {
+      width: min(620px, calc(100% - 28px));
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .drop-icon {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(0, 219, 231, 0.5);
+      background: rgba(0, 219, 231, 0.08);
+      box-shadow: 0 0 18px rgba(0, 219, 231, 0.22);
+    }
+
+    .drop-icon .material-symbols-outlined {
+      font-size: 38px;
+      color: var(--blue);
+    }
+
+    .drop-title {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    .drop-sub {
+      margin: 0;
+      color: var(--muted);
+      font: 500 12px/1.6 var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    .drop-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 14px 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .field label {
+      color: var(--muted);
+      font: 700 10px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #101010;
+      color: var(--text);
+      outline: none;
+      min-height: 40px;
+      padding: 0 10px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .textarea {
+      min-height: 126px;
+      padding: 10px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: rgba(0, 219, 231, 0.72);
+      box-shadow: 0 0 0 2px rgba(0, 219, 231, 0.12);
+    }
+
+    .queue-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .queue {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      min-height: 160px;
+    }
+
+    .empty {
+      min-height: 138px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      font: 600 13px/1.2 var(--mono);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .file-row {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.035);
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 12px;
+      align-items: center;
+      position: relative;
+    }
+
+    .file-row.selected {
+      border-color: rgba(0, 219, 231, 0.75);
+      box-shadow: 0 0 18px rgba(0, 219, 231, 0.14);
+      background: rgba(0, 219, 231, 0.055);
+    }
+
+    .thumb {
+      width: 52px;
+      height: 52px;
+      border: 1px solid var(--line);
+      background: #111;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .thumb img,
+    .thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb .material-symbols-outlined {
+      color: var(--blue);
+      font-size: 27px;
+    }
+
+    .file-main {
+      min-width: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .file-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-weight: 800;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      font: 700 10px/1 var(--mono);
+      padding: 5px 7px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .chip.done {
+      color: var(--green);
+      border-color: rgba(42, 229, 0, 0.35);
+      background: rgba(42, 229, 0, 0.08);
+    }
+
+    .chip.work {
+      color: var(--pink);
+      border-color: rgba(255, 171, 243, 0.32);
+      background: rgba(255, 171, 243, 0.08);
+    }
+
+    .chip.fail {
+      color: var(--red);
+      border-color: rgba(255, 107, 107, 0.42);
+      background: rgba(255, 107, 107, 0.08);
+    }
+
+    .hash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .hash-box {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .hash-label {
+      color: var(--muted);
+      font: 700 9px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .hash-value {
+      color: var(--text);
+      font: 500 11px/1.2 var(--mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hash-value.new {
+      color: var(--blue);
+    }
+
+    .progress-track {
+      height: 5px;
+      background: #080808;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(42, 229, 0, 0.5);
+      transition: width 180ms ease;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .preview-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .viewer {
+      min-height: 270px;
+      max-height: 380px;
+      border: 1px solid var(--line);
+      background: #070707;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .viewer img,
+    .viewer video {
+      width: 100%;
+      height: 100%;
+      max-height: 380px;
+      object-fit: contain;
+      background: #070707;
+    }
+
+    .viewer-empty {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      color: var(--muted);
+      font: 600 12px/1 var(--mono);
+    }
+
+    .viewer-empty .material-symbols-outlined {
+      font-size: 34px;
+      color: var(--blue);
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-box {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .detail-label {
+      color: var(--muted);
+      font: 700 10px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .detail-value {
+      margin-top: 7px;
+      font: 600 13px/1.35 var(--sans);
+      overflow-wrap: anywhere;
+    }
+
+    .wm-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .wm-stage {
+      min-height: 238px;
+      border: 1px solid var(--line);
+      background: #070707;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .wm-stage canvas {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .wm-empty {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      color: var(--muted);
+      font: 600 12px/1 var(--mono);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .wm-empty .material-symbols-outlined {
+      font-size: 34px;
+      color: var(--pink);
+    }
+
+    .wm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font: 700 10px/1 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .range-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .color-row input[type="color"] {
+      width: 42px;
+      height: 40px;
+      border: 1px solid var(--line);
+      background: #111;
+      padding: 2px;
+    }
+
+    .wm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ai-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .copy-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-line {
+      min-height: 18px;
+      color: var(--muted);
+      font: 600 11px/1.4 var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    .output {
+      min-height: 250px;
+      border: 1px solid var(--line);
+      background: #0b0b0b;
+      color: var(--text);
+      padding: 12px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      overflow: auto;
+    }
+
+    .api-box {
+      display: grid;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .config-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .model-presets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .model-presets button {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--muted);
+      font: 700 11px/1 var(--mono);
+    }
+
+    .model-presets button.active,
+    .model-presets button:hover {
+      color: var(--blue);
+      border-color: var(--line-strong);
+      box-shadow: 0 0 12px rgba(0, 219, 231, 0.16);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font: 700 11px/1 var(--mono);
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .switch input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--blue);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 20;
+      max-width: min(380px, calc(100vw - 36px));
+      border: 1px solid var(--line-strong);
+      background: rgba(0, 0, 0, 0.92);
+      color: var(--text);
+      padding: 12px 14px;
+      font: 600 13px/1.4 var(--sans);
+      box-shadow: 0 0 20px rgba(0, 219, 231, 0.22);
+      transform: translateY(120%);
+      transition: transform 180ms ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+        padding: 16px;
+      }
+
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .nav-btn {
+        justify-content: center;
+        padding: 0 8px;
+      }
+
+      .nav-btn span:last-child {
+        display: none;
+      }
+
+      .main {
+        padding: 14px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .top-metrics {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .metric {
+        flex: 1 1 132px;
+      }
+
+      .file-row {
+        grid-template-columns: 44px minmax(0, 1fr);
+      }
+
+      .thumb {
+        width: 44px;
+        height: 44px;
+      }
+
+      .row-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+
+      .hash-grid,
+      .details,
+      .wm-grid,
+      .ai-grid,
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1 class="brand-title">MD5 Studio</h1>
+        <p class="brand-sub">Media Mutation Console</p>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-btn active" type="button"><span class="material-symbols-outlined">dashboard</span><span>控制台</span></button>
+        <button class="nav-btn" type="button"><span class="material-symbols-outlined">history</span><span>处理记录</span></button>
+        <button class="nav-btn" type="button"><span class="material-symbols-outlined">settings</span><span>配置</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="primary-btn" id="sidePickBtn" type="button"><span class="material-symbols-outlined">add</span>新任务</button>
+        <div class="health"><span class="pulse"></span><span id="systemStatus">引擎待命</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-title">
+          <h2>图片 / 视频 MD5 改写</h2>
+          <p>HASH ENGINE: READY // COPY LAB: ONLINE</p>
+        </div>
+        <div class="top-metrics" aria-live="polite">
+          <div class="metric">
+            <div class="metric-label">文件</div>
+            <div class="metric-value" id="metricFiles">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">完成</div>
+            <div class="metric-value" id="metricDone">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">改写字节</div>
+            <div class="metric-value" id="metricBytes">128</div>
+          </div>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">upload_file</span>
+                <h3>媒体接入区</h3>
+              </div>
+              <span class="module-code">MOD-UPL-001</span>
+            </div>
+
+            <div class="drop-zone" id="dropZone">
+              <div class="drop-inner">
+                <div class="drop-icon"><span class="material-symbols-outlined">perm_media</span></div>
+                <div>
+                  <p class="drop-title">等待图片或视频文件</p>
+                  <p class="drop-sub">IMAGE / VIDEO HASH REWRITE</p>
+                </div>
+                <div class="drop-actions">
+                  <button class="primary-btn" id="pickBtn" type="button"><span class="material-symbols-outlined">folder_open</span>选择媒体</button>
+                  <button class="ghost-btn" id="processAllBtn" type="button"><span class="material-symbols-outlined">bolt</span>开始处理</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="options">
+              <div class="field">
+                <label for="saltSize">改写强度</label>
+                <select class="select" id="saltSize">
+                  <option value="32">32 bytes</option>
+                  <option value="128" selected>128 bytes</option>
+                  <option value="512">512 bytes</option>
+                  <option value="1024">1024 bytes</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="nameSuffix">文件后缀</label>
+                <input class="input" id="nameSuffix" value="_md5" maxlength="24">
+              </div>
+              <div class="field">
+                <label for="copyMood">默认文案风格</label>
+                <select class="select" id="copyMood">
+                  <option value="短视频爆款">短视频爆款</option>
+                  <option value="专业介绍">专业介绍</option>
+                  <option value="小红书种草">小红书种草</option>
+                  <option value="直播口播">直播口播</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="platform">默认平台</label>
+                <select class="select" id="platform">
+                  <option value="抖音">抖音</option>
+                  <option value="小红书">小红书</option>
+                  <option value="视频号">视频号</option>
+                  <option value="B站">B站</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">list_alt</span>
+                <h3>处理队列</h3>
+              </div>
+              <div class="queue-toolbar">
+                <button class="mini-btn" id="downloadAllBtn" type="button"><span class="material-symbols-outlined">download</span>全部下载</button>
+                <button class="mini-btn" id="copyHashesBtn" type="button"><span class="material-symbols-outlined">content_copy</span>复制 MD5</button>
+                <button class="mini-btn danger-btn" id="clearBtn" type="button"><span class="material-symbols-outlined">delete</span>清空</button>
+              </div>
+            </div>
+            <div class="queue" id="queue">
+              <div class="empty">等待媒体文件</div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="stack">
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">movie</span>
+                <h3>媒体预览</h3>
+              </div>
+              <span class="module-code">MOD-VIEW-002</span>
+            </div>
+            <div class="preview-body">
+              <div class="viewer" id="viewer">
+                <div class="viewer-empty"><span class="material-symbols-outlined">smart_display</span><span>未选择文件</span></div>
+              </div>
+              <div class="details">
+                <div class="detail-box">
+                  <div class="detail-label">文件名</div>
+                  <div class="detail-value" id="detailName">-</div>
+                </div>
+                <div class="detail-box">
+                  <div class="detail-label">大小 / 类型</div>
+                  <div class="detail-value" id="detailMeta">-</div>
+                </div>
+                <div class="detail-box">
+                  <div class="detail-label">原始 MD5</div>
+                  <div class="detail-value" id="detailOld">-</div>
+                </div>
+                <div class="detail-box">
+                  <div class="detail-label">新 MD5</div>
+                  <div class="detail-value" id="detailNew">-</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">auto_fix_high</span>
+                <h3>水印处理</h3>
+              </div>
+              <span class="module-code">MOD-WM-004</span>
+            </div>
+            <div class="wm-body">
+              <div class="wm-stage" id="wmStage">
+                <div class="wm-empty"><span class="material-symbols-outlined">select</span><span>选择媒体文件</span></div>
+              </div>
+              <div class="wm-grid">
+                <div class="field">
+                  <label for="wmMode">处理方式</label>
+                  <select class="select" id="wmMode">
+                    <option value="blur">模糊</option>
+                    <option value="mosaic">马赛克</option>
+                    <option value="cover">遮盖</option>
+                    <option value="crop">裁剪</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="wmPreset">区域预设</label>
+                  <select class="select" id="wmPreset">
+                    <option value="bottom-right">右下</option>
+                    <option value="top-right">右上</option>
+                    <option value="bottom-left">左下</option>
+                    <option value="top-left">左上</option>
+                    <option value="center">居中</option>
+                    <option value="custom">自定义</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="wmDetectRange">识别范围</label>
+                  <select class="select" id="wmDetectRange">
+                    <option value="edge" selected>边角优先</option>
+                    <option value="all">全图扫描</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="wmSensitivity">识别灵敏度</label>
+                  <div class="range-row"><span>低</span><input id="wmSensitivity" type="range" min="1" max="10" value="6"><span id="wmSensitivityVal">6</span></div>
+                </div>
+                <div class="field">
+                  <label for="wmX">X</label>
+                  <div class="range-row"><span>0</span><input id="wmX" type="range" min="0" max="100" value="68"><span id="wmXVal">68%</span></div>
+                </div>
+                <div class="field">
+                  <label for="wmY">Y</label>
+                  <div class="range-row"><span>0</span><input id="wmY" type="range" min="0" max="100" value="78"><span id="wmYVal">78%</span></div>
+                </div>
+                <div class="field">
+                  <label for="wmW">宽</label>
+                  <div class="range-row"><span>5</span><input id="wmW" type="range" min="5" max="80" value="26"><span id="wmWVal">26%</span></div>
+                </div>
+                <div class="field">
+                  <label for="wmH">高</label>
+                  <div class="range-row"><span>5</span><input id="wmH" type="range" min="5" max="60" value="14"><span id="wmHVal">14%</span></div>
+                </div>
+                <div class="field">
+                  <label for="wmStrength">强度</label>
+                  <div class="range-row"><span>1</span><input id="wmStrength" type="range" min="1" max="20" value="8"><span id="wmStrengthVal">8</span></div>
+                </div>
+                <div class="field">
+                  <label for="wmColor">遮盖颜色</label>
+                  <div class="color-row"><input id="wmColor" type="color" value="#050505"><input class="input" id="wmLabel" value="clean" maxlength="18"></div>
+                </div>
+              </div>
+              <div class="wm-actions">
+                <div class="status-line" id="wmStatus">WM ENGINE READY</div>
+                <div class="drop-actions">
+                  <button class="ghost-btn" id="wmAutoBtn" type="button"><span class="material-symbols-outlined">my_location</span>自动识别</button>
+                  <button class="ghost-btn" id="wmAutoApplyBtn" type="button"><span class="material-symbols-outlined">auto_fix</span>识别并去除</button>
+                  <button class="ghost-btn" id="wmResetBtn" type="button"><span class="material-symbols-outlined">restart_alt</span>重置</button>
+                  <button class="primary-btn" id="wmApplyBtn" type="button"><span class="material-symbols-outlined">auto_fix_high</span>应用去水印</button>
+                  <button class="ghost-btn" id="wmDownloadBtn" type="button"><span class="material-symbols-outlined">download</span>下载</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="material-symbols-outlined">auto_awesome</span>
+                <h3>AI 文案实验室</h3>
+              </div>
+              <span class="module-code">MOD-AI-003</span>
+            </div>
+            <div class="ai-body">
+              <div class="ai-grid">
+                <div class="field">
+                  <label for="aiStyle">风格</label>
+                  <select class="select" id="aiStyle">
+                    <option>短视频爆款</option>
+                    <option>专业介绍</option>
+                    <option>小红书种草</option>
+                    <option>直播口播</option>
+                    <option>简洁标题</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="aiPlatform">平台</label>
+                  <select class="select" id="aiPlatform">
+                    <option>抖音</option>
+                    <option>小红书</option>
+                    <option>视频号</option>
+                    <option>B站</option>
+                    <option>朋友圈</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="sellingPoints">卖点 / 关键词</label>
+                  <input class="input" id="sellingPoints" placeholder="新品、活动、教程、测评、探店">
+                </div>
+                <div class="field full">
+                  <label for="copyBrief">补充信息</label>
+                  <textarea class="textarea" id="copyBrief" placeholder="例如：视频内容、目标人群、语气、价格、优惠、发布时间"></textarea>
+                </div>
+              </div>
+
+              <div class="api-box">
+                <div class="toggle-row">
+                  <label class="switch"><input id="useApi" type="checkbox">使用大模型</label>
+                  <button class="mini-btn" id="fillFromSelectedBtn" type="button"><span class="material-symbols-outlined">data_object</span>载入文件信息</button>
+                </div>
+                <div class="model-presets" id="modelPresets">
+                  <button type="button" data-provider="openai">OpenAI</button>
+                  <button type="button" data-provider="deepseek">DeepSeek</button>
+                  <button type="button" data-provider="custom">自定义</button>
+                </div>
+                <div class="ai-grid" id="apiFields">
+                  <div class="field">
+                    <label for="apiBaseUrl">Base URL</label>
+                    <input class="input" id="apiBaseUrl" placeholder="https://api.openai.com">
+                  </div>
+                  <div class="field">
+                    <label for="apiPath">路径</label>
+                    <input class="input" id="apiPath" value="/v1/chat/completions">
+                  </div>
+                  <div class="field">
+                    <label for="apiModel">模型</label>
+                    <input class="input" id="apiModel" placeholder="gpt-4.1-mini">
+                  </div>
+                  <div class="field">
+                    <label for="apiTemperature">温度</label>
+                    <input class="input" id="apiTemperature" type="number" min="0" max="2" step="0.1" value="0.8">
+                  </div>
+                  <div class="field full">
+                    <label for="apiKey">API Key</label>
+                    <input class="input" id="apiKey" type="password" placeholder="sk-...">
+                  </div>
+                  <div class="field full">
+                    <label for="systemPrompt">系统提示词</label>
+                    <textarea class="textarea" id="systemPrompt">你是擅长短视频、图片发布和电商内容的中文文案助手。输出要能直接复制发布，语言自然，避免夸大承诺。</textarea>
+                  </div>
+                </div>
+                <div class="config-actions">
+                  <button class="mini-btn" id="saveModelConfigBtn" type="button"><span class="material-symbols-outlined">save</span>保存配置</button>
+                  <button class="mini-btn" id="loadModelConfigBtn" type="button"><span class="material-symbols-outlined">folder_open</span>读取配置</button>
+                  <button class="mini-btn" id="testModelBtn" type="button"><span class="material-symbols-outlined">network_check</span>测试连接</button>
+                </div>
+              </div>
+
+              <div class="copy-actions">
+                <button class="primary-btn" id="generateCopyBtn" type="button"><span class="material-symbols-outlined">edit_note</span>生成文案</button>
+                <button class="ghost-btn" id="copyTextBtn" type="button"><span class="material-symbols-outlined">content_copy</span>复制文案</button>
+              </div>
+              <div class="status-line" id="copyStatus">COPY LAB READY</div>
+              <div class="output" id="copyOutput">选择处理完成的媒体后生成文案。</div>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const encoder = new TextEncoder();
+      const state = {
+        items: [],
+        selectedId: null,
+        running: false,
+        wmPreview: null,
+        wmPreviewToken: 0,
+        modelProvider: "custom"
+      };
+
+      const $ = (selector) => document.querySelector(selector);
+      const els = {
+        fileInput: $("#fileInput"),
+        pickBtn: $("#pickBtn"),
+        sidePickBtn: $("#sidePickBtn"),
+        processAllBtn: $("#processAllBtn"),
+        dropZone: $("#dropZone"),
+        queue: $("#queue"),
+        saltSize: $("#saltSize"),
+        nameSuffix: $("#nameSuffix"),
+        copyMood: $("#copyMood"),
+        platform: $("#platform"),
+        metricFiles: $("#metricFiles"),
+        metricDone: $("#metricDone"),
+        metricBytes: $("#metricBytes"),
+        systemStatus: $("#systemStatus"),
+        viewer: $("#viewer"),
+        detailName: $("#detailName"),
+        detailMeta: $("#detailMeta"),
+        detailOld: $("#detailOld"),
+        detailNew: $("#detailNew"),
+        wmStage: $("#wmStage"),
+        wmMode: $("#wmMode"),
+        wmPreset: $("#wmPreset"),
+        wmDetectRange: $("#wmDetectRange"),
+        wmSensitivity: $("#wmSensitivity"),
+        wmSensitivityVal: $("#wmSensitivityVal"),
+        wmX: $("#wmX"),
+        wmY: $("#wmY"),
+        wmW: $("#wmW"),
+        wmH: $("#wmH"),
+        wmStrength: $("#wmStrength"),
+        wmColor: $("#wmColor"),
+        wmLabel: $("#wmLabel"),
+        wmXVal: $("#wmXVal"),
+        wmYVal: $("#wmYVal"),
+        wmWVal: $("#wmWVal"),
+        wmHVal: $("#wmHVal"),
+        wmStrengthVal: $("#wmStrengthVal"),
+        wmStatus: $("#wmStatus"),
+        wmAutoBtn: $("#wmAutoBtn"),
+        wmAutoApplyBtn: $("#wmAutoApplyBtn"),
+        wmResetBtn: $("#wmResetBtn"),
+        wmApplyBtn: $("#wmApplyBtn"),
+        wmDownloadBtn: $("#wmDownloadBtn"),
+        downloadAllBtn: $("#downloadAllBtn"),
+        copyHashesBtn: $("#copyHashesBtn"),
+        clearBtn: $("#clearBtn"),
+        aiStyle: $("#aiStyle"),
+        aiPlatform: $("#aiPlatform"),
+        sellingPoints: $("#sellingPoints"),
+        copyBrief: $("#copyBrief"),
+        useApi: $("#useApi"),
+        modelPresets: $("#modelPresets"),
+        apiBaseUrl: $("#apiBaseUrl"),
+        apiPath: $("#apiPath"),
+        apiModel: $("#apiModel"),
+        apiTemperature: $("#apiTemperature"),
+        apiKey: $("#apiKey"),
+        systemPrompt: $("#systemPrompt"),
+        saveModelConfigBtn: $("#saveModelConfigBtn"),
+        loadModelConfigBtn: $("#loadModelConfigBtn"),
+        testModelBtn: $("#testModelBtn"),
+        fillFromSelectedBtn: $("#fillFromSelectedBtn"),
+        generateCopyBtn: $("#generateCopyBtn"),
+        copyTextBtn: $("#copyTextBtn"),
+        copyStatus: $("#copyStatus"),
+        copyOutput: $("#copyOutput"),
+        toast: $("#toast")
+      };
+
+      class MD5 {
+        constructor() {
+          this.h0 = 0x67452301;
+          this.h1 = 0xefcdab89;
+          this.h2 = 0x98badcfe;
+          this.h3 = 0x10325476;
+          this.buffer = new Uint8Array(64);
+          this.bufferLength = 0;
+          this.bytesHashed = 0;
+          this.finished = false;
+        }
+
+        update(data) {
+          if (this.finished) {
+            throw new Error("MD5 digest already finished");
+          }
+          if (!(data instanceof Uint8Array)) {
+            data = new Uint8Array(data);
+          }
+          let position = 0;
+          const byteLength = data.length;
+          this.bytesHashed += byteLength;
+
+          if (this.bufferLength > 0) {
+            while (this.bufferLength < 64 && position < byteLength) {
+              this.buffer[this.bufferLength++] = data[position++];
+            }
+            if (this.bufferLength === 64) {
+              this.processBlock(this.buffer, 0);
+              this.bufferLength = 0;
+            }
+          }
+
+          while (position + 64 <= byteLength) {
+            this.processBlock(data, position);
+            position += 64;
+          }
+
+          while (position < byteLength) {
+            this.buffer[this.bufferLength++] = data[position++];
+          }
+          return this;
+        }
+
+        processBlock(chunk, offset) {
+          const M = new Uint32Array(16);
+          for (let i = 0; i < 16; i++) {
+            const j = offset + i * 4;
+            M[i] = (chunk[j]) | (chunk[j + 1] << 8) | (chunk[j + 2] << 16) | (chunk[j + 3] << 24);
+          }
+
+          let a = this.h0;
+          let b = this.h1;
+          let c = this.h2;
+          let d = this.h3;
+
+          for (let i = 0; i < 64; i++) {
+            let f;
+            let g;
+            if (i < 16) {
+              f = (b & c) | (~b & d);
+              g = i;
+            } else if (i < 32) {
+              f = (d & b) | (~d & c);
+              g = (5 * i + 1) & 15;
+            } else if (i < 48) {
+              f = b ^ c ^ d;
+              g = (3 * i + 5) & 15;
+            } else {
+              f = c ^ (b | ~d);
+              g = (7 * i) & 15;
+            }
+
+            const temp = d;
+            d = c;
+            c = b;
+            const sum = (a + f + MD5.K[i] + M[g]) | 0;
+            b = (b + MD5.rotateLeft(sum, MD5.S[i])) | 0;
+            a = temp;
+          }
+
+          this.h0 = (this.h0 + a) | 0;
+          this.h1 = (this.h1 + b) | 0;
+          this.h2 = (this.h2 + c) | 0;
+          this.h3 = (this.h3 + d) | 0;
+        }
+
+        digest() {
+          if (!this.finished) {
+            const bytesHashed = this.bytesHashed;
+            const bitLength = BigInt(bytesHashed) * 8n;
+            const padLength = (bytesHashed % 64 < 56) ? (56 - bytesHashed % 64) : (120 - bytesHashed % 64);
+            const padding = new Uint8Array(padLength + 8);
+            padding[0] = 0x80;
+            const view = new DataView(padding.buffer);
+            view.setUint32(padLength, Number(bitLength & 0xffffffffn), true);
+            view.setUint32(padLength + 4, Number((bitLength >> 32n) & 0xffffffffn), true);
+            this.update(padding);
+            this.finished = true;
+          }
+          return MD5.hex(this.h0) + MD5.hex(this.h1) + MD5.hex(this.h2) + MD5.hex(this.h3);
+        }
+
+        static rotateLeft(value, shift) {
+          return (value << shift) | (value >>> (32 - shift));
+        }
+
+        static hex(word) {
+          let result = "";
+          for (let i = 0; i < 4; i++) {
+            result += ((word >>> (i * 8)) & 0xff).toString(16).padStart(2, "0");
+          }
+          return result;
+        }
+      }
+
+      MD5.S = [
+        7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+        5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+        4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+        6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+      ];
+
+      MD5.K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0);
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char]));
+      }
+
+      function uid() {
+        if (crypto.randomUUID) {
+          return crypto.randomUUID();
+        }
+        return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function bytesToHex(bytes) {
+        return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) {
+          return "0 B";
+        }
+        const units = ["B", "KB", "MB", "GB", "TB"];
+        const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        const value = bytes / Math.pow(1024, index);
+        return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
+      }
+
+      function typeLabel(file) {
+        if (file.type.startsWith("video/")) return "VIDEO";
+        if (file.type.startsWith("image/")) return "IMAGE";
+        return "MEDIA";
+      }
+
+      function renameFile(name) {
+        const suffix = (els.nameSuffix.value || "_md5").replace(/[\\/:*?"<>|]/g, "").slice(0, 24) || "_md5";
+        return addNameSuffix(name, suffix);
+      }
+
+      function addNameSuffix(name, suffix, extension) {
+        const safeSuffix = String(suffix || "").replace(/[\\/:*?"<>|]/g, "").slice(0, 28);
+        const dot = name.lastIndexOf(".");
+        const ext = extension || (dot > 0 ? name.slice(dot) : "");
+        const base = dot > 0 ? name.slice(0, dot) : name;
+        return `${base}${safeSuffix}${ext}`;
+      }
+
+      function sourceBlob(item) {
+        return item?.cleanedBlob || item?.file;
+      }
+
+      function sourceType(item) {
+        return item?.cleanedBlob?.type || item?.file?.type || "application/octet-stream";
+      }
+
+      function sourceName(item) {
+        return item?.cleanedName || item?.file?.name || "media";
+      }
+
+      function sourceSize(item) {
+        return sourceBlob(item)?.size || 0;
+      }
+
+      function downloadNameFor(item) {
+        const source = sourceName(item);
+        if (item?.cleanedBlob?.type === "video/webm" && !source.toLowerCase().endsWith(".webm")) {
+          return addNameSuffix(source, els.nameSuffix.value || "_md5", ".webm");
+        }
+        return renameFile(source);
+      }
+
+      async function updateMd5FromBlob(ctx, blob, onProgress, start, span) {
+        let loaded = 0;
+        if (blob.stream) {
+          const reader = blob.stream().getReader();
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            ctx.update(value);
+            loaded += value.length;
+            if (onProgress) {
+              onProgress(start + Math.min(1, loaded / Math.max(1, blob.size)) * span);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 0));
+          }
+        } else {
+          const data = new Uint8Array(await blob.arrayBuffer());
+          ctx.update(data);
+          if (onProgress) onProgress(start + span);
+        }
+      }
+
+      async function md5OfParts(parts, onProgress) {
+        const ctx = new MD5();
+        const total = parts.reduce((sum, part) => sum + (part instanceof Blob ? part.size : part.length), 0);
+        let loaded = 0;
+        for (const part of parts) {
+          if (part instanceof Blob) {
+            await updateMd5FromBlob(ctx, part, (partial) => {
+              const base = loaded / Math.max(1, total);
+              const weight = part.size / Math.max(1, total);
+              if (onProgress) onProgress(base + partial * weight);
+            }, 0, 1);
+            loaded += part.size;
+          } else {
+            ctx.update(part);
+            loaded += part.length;
+            if (onProgress) onProgress(loaded / Math.max(1, total));
+          }
+        }
+        return ctx.digest();
+      }
+
+      function makeMarker(item, salt) {
+        const saltPreview = bytesToHex(salt.slice(0, 12));
+        return encoder.encode(`\n--MD5-STUDIO:${Date.now()}:${item.id}:${saltPreview}:${item.file.name}--\n`);
+      }
+
+      function createItem(file) {
+        const isSupported = file.type.startsWith("image/") || file.type.startsWith("video/");
+        if (!isSupported) {
+          showToast(`已跳过：${file.name}`);
+          return null;
+        }
+        const previewUrl = URL.createObjectURL(file);
+        return {
+          id: uid(),
+          file,
+          previewUrl,
+          outputName: renameFile(file.name),
+          cleanedBlob: null,
+          cleanedUrl: "",
+          cleanedName: "",
+          cleanStatus: "",
+          status: "pending",
+          progress: 0,
+          originalMd5: "",
+          newMd5: "",
+          changedBlob: null,
+          downloadUrl: "",
+          error: ""
+        };
+      }
+
+      function addFiles(files) {
+        const incoming = Array.from(files).map(createItem).filter(Boolean);
+        if (!incoming.length) return;
+        state.items.push(...incoming);
+        if (!state.selectedId) {
+          state.selectedId = incoming[0].id;
+        }
+        render();
+        processAll();
+      }
+
+      async function processItem(item) {
+        if (!item || item.status === "processing") return;
+        if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
+        item.status = "processing";
+        item.progress = 2;
+        item.error = "";
+        item.originalMd5 = "";
+        item.newMd5 = "";
+        item.changedBlob = null;
+        item.downloadUrl = "";
+        item.outputName = downloadNameFor(item);
+        render();
+        updateSystemStatus();
+
+        try {
+          const mediaBlob = sourceBlob(item);
+          const saltLength = Number(els.saltSize.value || 128);
+          const salt = new Uint8Array(saltLength);
+          crypto.getRandomValues(salt);
+          const marker = makeMarker(item, salt);
+
+          item.originalMd5 = await md5OfParts([item.file], (ratio) => {
+            item.progress = Math.max(item.progress, Math.round(ratio * 44));
+            updateRow(item);
+          });
+
+          item.progress = 52;
+          updateRow(item);
+
+          const changedBlob = new Blob([mediaBlob, marker, salt], { type: sourceType(item) });
+          item.newMd5 = await md5OfParts([mediaBlob, marker, salt], (ratio) => {
+            item.progress = Math.max(item.progress, 52 + Math.round(ratio * 45));
+            updateRow(item);
+          });
+
+          item.changedBlob = changedBlob;
+          item.downloadUrl = URL.createObjectURL(changedBlob);
+          item.progress = 100;
+          item.status = "done";
+          if (state.selectedId === item.id) {
+            refreshDetails();
+          }
+        } catch (error) {
+          item.status = "error";
+          item.error = error.message || String(error);
+          item.progress = 0;
+        }
+        render();
+        updateSystemStatus();
+      }
+
+      async function processAll() {
+        if (state.running) return;
+        state.running = true;
+        updateSystemStatus();
+        const targets = state.items.filter((item) => item.status === "pending" || item.status === "error");
+        for (const item of targets) {
+          await processItem(item);
+        }
+        state.running = false;
+        updateSystemStatus();
+      }
+
+      function render() {
+        renderQueue();
+        refreshDetails();
+        refreshMetrics();
+      }
+
+      function renderQueue() {
+        if (!state.items.length) {
+          els.queue.innerHTML = '<div class="empty">等待媒体文件</div>';
+          return;
+        }
+
+        els.queue.innerHTML = state.items.map((item) => fileRowHtml(item)).join("");
+        els.queue.querySelectorAll(".file-row").forEach((row) => {
+          row.addEventListener("click", (event) => {
+            if (event.target.closest("button, a")) return;
+            selectItem(row.dataset.id);
+          });
+        });
+        els.queue.querySelectorAll("[data-action='download']").forEach((button) => {
+          button.addEventListener("click", () => downloadItem(button.dataset.id));
+        });
+        els.queue.querySelectorAll("[data-action='rerun']").forEach((button) => {
+          button.addEventListener("click", () => processItem(findItem(button.dataset.id)));
+        });
+        els.queue.querySelectorAll("[data-action='remove']").forEach((button) => {
+          button.addEventListener("click", () => removeItem(button.dataset.id));
+        });
+      }
+
+      function fileRowHtml(item) {
+        const selected = item.id === state.selectedId ? " selected" : "";
+        const chipClass = item.status === "done" ? "done" : item.status === "processing" ? "work" : item.status === "error" ? "fail" : "";
+        const statusText = {
+          pending: "PENDING",
+          processing: "PROCESSING",
+          done: "READY",
+          error: "ERROR"
+        }[item.status];
+        const previewUrl = item.cleanedUrl || item.previewUrl;
+        const name = sourceName(item);
+        const type = sourceType(item);
+        const cleanChip = item.cleanedBlob ? '<span class="chip done">CLEAN</span>' : "";
+        const thumb = type.startsWith("image/")
+          ? `<img src="${previewUrl}" alt="">`
+          : type.startsWith("video/")
+            ? `<video src="${previewUrl}" muted preload="metadata"></video>`
+            : '<span class="material-symbols-outlined">draft</span>';
+        const downloadDisabled = item.status === "done" ? "" : "disabled";
+        return `
+          <article class="file-row${selected}" data-id="${item.id}" id="row-${item.id}">
+            <div class="thumb">${thumb}</div>
+            <div class="file-main">
+              <div class="file-top">
+                <div class="file-name" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
+                <span class="chip">${typeLabel({ type })}</span>
+                ${cleanChip}
+                <span class="chip ${chipClass}">${statusText}</span>
+              </div>
+              <div class="hash-grid">
+                <div class="hash-box">
+                  <div class="hash-label">Original MD5</div>
+                  <div class="hash-value">${escapeHtml(item.originalMd5 || item.error || "-")}</div>
+                </div>
+                <div class="hash-box">
+                  <div class="hash-label">New MD5</div>
+                  <div class="hash-value new">${escapeHtml(item.newMd5 || "-")}</div>
+                </div>
+              </div>
+              <div class="progress-track"><div class="progress-bar" style="width:${item.progress}%"></div></div>
+            </div>
+            <div class="row-actions">
+              <button class="icon-btn" type="button" title="下载" data-action="download" data-id="${item.id}" ${downloadDisabled}><span class="material-symbols-outlined">download</span></button>
+              <button class="icon-btn" type="button" title="重新处理" data-action="rerun" data-id="${item.id}"><span class="material-symbols-outlined">refresh</span></button>
+              <button class="icon-btn danger-btn" type="button" title="删除" data-action="remove" data-id="${item.id}"><span class="material-symbols-outlined">close</span></button>
+            </div>
+          </article>
+        `;
+      }
+
+      function updateRow(item) {
+        const existing = document.getElementById(`row-${item.id}`);
+        if (!existing) return;
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = fileRowHtml(item).trim();
+        const next = wrapper.firstElementChild;
+        existing.replaceWith(next);
+        next.addEventListener("click", (event) => {
+          if (event.target.closest("button, a")) return;
+          selectItem(item.id);
+        });
+        next.querySelector("[data-action='download']").addEventListener("click", () => downloadItem(item.id));
+        next.querySelector("[data-action='rerun']").addEventListener("click", () => processItem(item));
+        next.querySelector("[data-action='remove']").addEventListener("click", () => removeItem(item.id));
+        refreshMetrics();
+        if (state.selectedId === item.id) refreshDetails();
+      }
+
+      function findItem(id) {
+        return state.items.find((item) => item.id === id);
+      }
+
+      function selectItem(id) {
+        state.selectedId = id;
+        render();
+      }
+
+      function removeItem(id) {
+        const index = state.items.findIndex((item) => item.id === id);
+        if (index === -1) return;
+        const [item] = state.items.splice(index, 1);
+        URL.revokeObjectURL(item.previewUrl);
+        if (item.cleanedUrl) URL.revokeObjectURL(item.cleanedUrl);
+        if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
+        if (state.selectedId === id) {
+          state.selectedId = state.items[0]?.id || null;
+        }
+        render();
+      }
+
+      function refreshDetails() {
+        const item = findItem(state.selectedId);
+        if (!item) {
+          els.viewer.innerHTML = '<div class="viewer-empty"><span class="material-symbols-outlined">smart_display</span><span>未选择文件</span></div>';
+          els.detailName.textContent = "-";
+          els.detailMeta.textContent = "-";
+          els.detailOld.textContent = "-";
+          els.detailNew.textContent = "-";
+          setupWatermarkPreview();
+          return;
+        }
+
+        const previewUrl = item.cleanedUrl || item.previewUrl;
+        const type = sourceType(item);
+        if (type.startsWith("image/")) {
+          els.viewer.innerHTML = `<img src="${previewUrl}" alt="${escapeHtml(sourceName(item))}">`;
+        } else if (type.startsWith("video/")) {
+          els.viewer.innerHTML = `<video src="${previewUrl}" controls playsinline></video>`;
+        } else {
+          els.viewer.innerHTML = '<div class="viewer-empty"><span class="material-symbols-outlined">draft</span><span>媒体文件</span></div>';
+        }
+        els.detailName.textContent = item.outputName || item.file.name;
+        els.detailMeta.textContent = `${formatBytes(sourceSize(item))} / ${type || "unknown"}`;
+        els.detailOld.textContent = item.originalMd5 || "-";
+        els.detailNew.textContent = item.newMd5 || "-";
+        setupWatermarkPreview();
+      }
+
+      function cleanLabel() {
+        return (els.wmLabel.value || "clean").replace(/[\\/:*?"<>|]/g, "").slice(0, 18) || "clean";
+      }
+
+      function watermarkSettings() {
+        const rawW = Number(els.wmW.value || 26);
+        const rawH = Number(els.wmH.value || 14);
+        const w = Math.min(95, Math.max(5, rawW));
+        const h = Math.min(90, Math.max(5, rawH));
+        const x = Math.min(100 - w, Math.max(0, Number(els.wmX.value || 0)));
+        const y = Math.min(100 - h, Math.max(0, Number(els.wmY.value || 0)));
+        return {
+          mode: els.wmMode.value,
+          x,
+          y,
+          w,
+          h,
+          strength: Math.max(1, Number(els.wmStrength.value || 8)),
+          color: els.wmColor.value || "#050505"
+        };
+      }
+
+      function syncWatermarkControls() {
+        const settings = watermarkSettings();
+        els.wmX.value = Math.round(settings.x);
+        els.wmY.value = Math.round(settings.y);
+        els.wmW.value = Math.round(settings.w);
+        els.wmH.value = Math.round(settings.h);
+        els.wmXVal.textContent = `${Math.round(settings.x)}%`;
+        els.wmYVal.textContent = `${Math.round(settings.y)}%`;
+        els.wmWVal.textContent = `${Math.round(settings.w)}%`;
+        els.wmHVal.textContent = `${Math.round(settings.h)}%`;
+        els.wmStrengthVal.textContent = String(settings.strength);
+        els.wmSensitivityVal.textContent = String(Number(els.wmSensitivity.value || 6));
+      }
+
+      function applyWatermarkPreset(preset) {
+        const presets = {
+          "bottom-right": [68, 78, 26, 14],
+          "top-right": [68, 6, 26, 14],
+          "bottom-left": [6, 78, 26, 14],
+          "top-left": [6, 6, 26, 14],
+          "center": [34, 42, 32, 16]
+        };
+        els.wmPreset.value = presets[preset] ? preset : "custom";
+        if (presets[preset]) {
+          const [x, y, w, h] = presets[preset];
+          els.wmX.value = x;
+          els.wmY.value = y;
+          els.wmW.value = w;
+          els.wmH.value = h;
+        }
+        syncWatermarkControls();
+        renderWatermarkPreview();
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function frameCanvasFrom(media, width, height, maxSize = 520) {
+        const scale = Math.min(1, maxSize / Math.max(width, height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(64, Math.round(width * scale));
+        canvas.height = Math.max(64, Math.round(height * scale));
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(media, 0, 0, canvas.width, canvas.height);
+        return canvas;
+      }
+
+      function gridIntegral(values, cols, rows) {
+        const integral = new Float32Array((cols + 1) * (rows + 1));
+        for (let y = 0; y < rows; y++) {
+          let rowSum = 0;
+          for (let x = 0; x < cols; x++) {
+            rowSum += values[y * cols + x];
+            const index = (y + 1) * (cols + 1) + x + 1;
+            integral[index] = integral[y * (cols + 1) + x + 1] + rowSum;
+          }
+        }
+        return {
+          sum(x, y, w, h) {
+            const x2 = x + w;
+            const y2 = y + h;
+            return integral[y2 * (cols + 1) + x2]
+              - integral[y * (cols + 1) + x2]
+              - integral[y2 * (cols + 1) + x]
+              + integral[y * (cols + 1) + x];
+          }
+        };
+      }
+
+      function regionName(det) {
+        const centerX = det.x + det.w / 2;
+        const centerY = det.y + det.h / 2;
+        const horizontal = centerX < 34 ? "左" : centerX > 66 ? "右" : "中";
+        const vertical = centerY < 34 ? "上" : centerY > 66 ? "下" : "中";
+        if (horizontal === "中" && vertical === "中") return "中间";
+        return `${horizontal}${vertical}`;
+      }
+
+      function detectWatermarkOnCanvas(canvas) {
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const { width, height } = canvas;
+        const image = ctx.getImageData(0, 0, width, height).data;
+        const sensitivity = Number(els.wmSensitivity.value || 6);
+        const range = els.wmDetectRange.value || "edge";
+        const cols = clamp(Math.round(width / 18), 16, 34);
+        const rows = clamp(Math.round(height / 18), 10, 24);
+        const scores = new Float32Array(cols * rows);
+        const step = Math.max(1, Math.floor(Math.min(width, height) / 260));
+
+        for (let gy = 0; gy < rows; gy++) {
+          const y0 = Math.floor(gy * height / rows);
+          const y1 = Math.floor((gy + 1) * height / rows);
+          for (let gx = 0; gx < cols; gx++) {
+            const x0 = Math.floor(gx * width / cols);
+            const x1 = Math.floor((gx + 1) * width / cols);
+            let score = 0;
+            let marked = 0;
+            let count = 0;
+
+            for (let y = y0; y < y1; y += step) {
+              for (let x = x0; x < x1; x += step) {
+                const index = (y * width + x) * 4;
+                const r = image[index];
+                const g = image[index + 1];
+                const b = image[index + 2];
+                const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                const leftIndex = (y * width + Math.max(0, x - step)) * 4;
+                const upIndex = (Math.max(0, y - step) * width + x) * 4;
+                const leftLum = 0.2126 * image[leftIndex] + 0.7152 * image[leftIndex + 1] + 0.0722 * image[leftIndex + 2];
+                const upLum = 0.2126 * image[upIndex] + 0.7152 * image[upIndex + 1] + 0.0722 * image[upIndex + 2];
+                const edge = Math.min(1, (Math.abs(lum - leftLum) + Math.abs(lum - upLum)) / 170);
+                const maxColor = Math.max(r, g, b);
+                const minColor = Math.min(r, g, b);
+                const saturation = (maxColor - minColor) / 255;
+                const bright = lum > 185 ? (lum - 185) / 70 : 0;
+                const dark = lum < 70 ? (70 - lum) / 70 : 0;
+                const chroma = saturation > 0.42 ? (saturation - 0.42) * 1.25 : 0;
+                const local = Math.min(1.8, edge * 1.55 + bright * 0.58 + dark * 0.42 + chroma * 0.36);
+                score += local;
+                if (edge > 0.18 || bright > 0.2 || dark > 0.24 || chroma > 0.18) marked++;
+                count++;
+              }
+            }
+
+            const centerX = (gx + 0.5) / cols;
+            const centerY = (gy + 0.5) / rows;
+            const edgeDistance = Math.min(centerX, centerY, 1 - centerX, 1 - centerY);
+            const edgeBoost = range === "edge"
+              ? (edgeDistance < 0.36 ? 1.75 - edgeDistance * 2.1 : 0.32)
+              : (edgeDistance < 0.32 ? 1.25 : 0.9);
+            const coverage = count ? marked / count : 0;
+            scores[gy * cols + gx] = (count ? score / count : 0) * (0.62 + coverage * 1.7) * edgeBoost * (0.72 + sensitivity * 0.055);
+          }
+        }
+
+        const mean = scores.reduce((sum, value) => sum + value, 0) / scores.length;
+        const variance = scores.reduce((sum, value) => sum + Math.pow(value - mean, 2), 0) / scores.length;
+        const deviation = Math.sqrt(variance);
+        const integral = gridIntegral(scores, cols, rows);
+        let best = null;
+        const maxW = range === "edge" ? Math.ceil(cols * 0.44) : Math.ceil(cols * 0.58);
+        const maxH = range === "edge" ? Math.ceil(rows * 0.34) : Math.ceil(rows * 0.46);
+
+        for (let h = 2; h <= Math.max(3, maxH); h++) {
+          for (let w = 2; w <= Math.max(4, maxW); w++) {
+            const area = w * h;
+            for (let y = 0; y <= rows - h; y++) {
+              for (let x = 0; x <= cols - w; x++) {
+                const sum = integral.sum(x, y, w, h);
+                const avg = sum / area;
+                const centerX = (x + w / 2) / cols;
+                const centerY = (y + h / 2) / rows;
+                const edgeDistance = Math.min(centerX, centerY, 1 - centerX, 1 - centerY);
+                const windowEdgeBoost = range === "edge"
+                  ? (edgeDistance < 0.38 ? 1.5 - edgeDistance * 1.35 : 0.34)
+                  : (edgeDistance < 0.30 ? 1.15 : 0.95);
+                const areaWeight = Math.min(1.35, 0.58 + Math.sqrt(area) / 5.8);
+                const compactPenalty = area > cols * rows * 0.28 ? 0.72 : 1;
+                const score = avg * areaWeight * windowEdgeBoost * compactPenalty;
+                if (!best || score > best.score) {
+                  best = { x, y, w, h, score, avg };
+                }
+              }
+            }
+          }
+        }
+
+        if (!best) return null;
+        const z = (best.avg - mean) / (deviation + 0.0001);
+        const padX = range === "edge" ? 2.4 : 3.2;
+        const padY = range === "edge" ? 2.2 : 3.0;
+        const x = clamp(best.x / cols * 100 - padX, 0, 95);
+        const y = clamp(best.y / rows * 100 - padY, 0, 90);
+        const w = clamp(best.w / cols * 100 + padX * 2, 6, 80);
+        const h = clamp(best.h / rows * 100 + padY * 2, 5, 60);
+        const confidence = clamp(Math.round(38 + z * 17 + sensitivity * 2.2 + Math.min(16, best.score * 34)), 12, 96);
+        return { x: clamp(x, 0, 100 - w), y: clamp(y, 0, 100 - h), w, h, confidence, score: best.score };
+      }
+
+      function detectionIou(a, b) {
+        const ax2 = a.x + a.w;
+        const ay2 = a.y + a.h;
+        const bx2 = b.x + b.w;
+        const by2 = b.y + b.h;
+        const ix = Math.max(0, Math.min(ax2, bx2) - Math.max(a.x, b.x));
+        const iy = Math.max(0, Math.min(ay2, by2) - Math.max(a.y, b.y));
+        const intersection = ix * iy;
+        const union = a.w * a.h + b.w * b.h - intersection;
+        return union ? intersection / union : 0;
+      }
+
+      function mergeDetections(detections) {
+        const valid = detections.filter(Boolean).sort((a, b) => b.confidence - a.confidence);
+        if (!valid.length) return null;
+        let bestGroup = [valid[0]];
+        let bestWeight = 0;
+        for (const base of valid) {
+          const group = valid.filter((candidate) => detectionIou(base, candidate) > 0.12 || regionName(base) === regionName(candidate));
+          const weight = group.reduce((sum, item) => sum + item.confidence + item.score * 20, 0);
+          if (weight > bestWeight) {
+            bestWeight = weight;
+            bestGroup = group;
+          }
+        }
+
+        const total = bestGroup.reduce((sum, item) => sum + Math.max(1, item.confidence), 0);
+        const merged = bestGroup.reduce((acc, item) => {
+          const weight = Math.max(1, item.confidence);
+          acc.x += item.x * weight;
+          acc.y += item.y * weight;
+          acc.w += item.w * weight;
+          acc.h += item.h * weight;
+          acc.confidence += item.confidence * weight;
+          acc.score += item.score * weight;
+          return acc;
+        }, { x: 0, y: 0, w: 0, h: 0, confidence: 0, score: 0 });
+        merged.x /= total;
+        merged.y /= total;
+        merged.w /= total;
+        merged.h /= total;
+        merged.confidence = clamp(Math.round(merged.confidence / total + Math.min(10, bestGroup.length * 2)), 12, 98);
+        merged.score /= total;
+        merged.x = clamp(merged.x, 0, 100 - merged.w);
+        merged.y = clamp(merged.y, 0, 100 - merged.h);
+        return merged;
+      }
+
+      function applyDetectedRegion(det) {
+        els.wmPreset.value = "custom";
+        els.wmX.value = Math.round(det.x);
+        els.wmY.value = Math.round(det.y);
+        els.wmW.value = Math.round(det.w);
+        els.wmH.value = Math.round(det.h);
+        syncWatermarkControls();
+        renderWatermarkPreview();
+      }
+
+      function seekVideo(video, time) {
+        return new Promise((resolve) => {
+          const done = () => {
+            video.removeEventListener("seeked", done);
+            resolve();
+          };
+          video.addEventListener("seeked", done, { once: true });
+          try {
+            video.currentTime = clamp(time, 0, Math.max(0, (video.duration || 0) - 0.05));
+          } catch {
+            video.removeEventListener("seeked", done);
+            resolve();
+          }
+          setTimeout(done, 900);
+        });
+      }
+
+      async function detectWatermarkForItem(item) {
+        const type = sourceType(item);
+        const url = item.cleanedUrl || item.previewUrl;
+        if (type.startsWith("image/")) {
+          const image = await loadImage(url);
+          const canvas = frameCanvasFrom(image, image.naturalWidth || image.width, image.naturalHeight || image.height);
+          return detectWatermarkOnCanvas(canvas);
+        }
+
+        if (type.startsWith("video/")) {
+          const video = await loadVideo(url);
+          const width = video.videoWidth || 1280;
+          const height = video.videoHeight || 720;
+          const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+          const times = duration > 2 ? [duration * 0.12, duration * 0.5, duration * 0.86] : [0];
+          const detections = [];
+          for (const time of times) {
+            await seekVideo(video, time);
+            const canvas = frameCanvasFrom(video, width, height);
+            detections.push(detectWatermarkOnCanvas(canvas));
+          }
+          return mergeDetections(detections);
+        }
+
+        throw new Error("不支持的媒体类型");
+      }
+
+      async function autoDetectWatermark({ applyAfter = false } = {}) {
+        const item = findItem(state.selectedId);
+        if (!item) {
+          showToast("请先选择媒体文件");
+          return null;
+        }
+        els.wmAutoBtn.disabled = true;
+        els.wmAutoApplyBtn.disabled = true;
+        els.wmStatus.textContent = "WM AUTO DETECTING";
+        try {
+          const det = await detectWatermarkForItem(item);
+          if (!det) throw new Error("未识别到水印区域");
+          applyDetectedRegion(det);
+          const note = det.confidence < 45 ? "低置信度，请检查框选区域" : `${regionName(det)}区域`;
+          els.wmStatus.textContent = `AUTO DETECT ${note} / ${det.confidence}%`;
+          if (applyAfter) {
+            await applyWatermarkToSelected();
+          }
+          return det;
+        } catch (error) {
+          els.wmStatus.textContent = `AUTO ERROR: ${error.message || error}`;
+          return null;
+        } finally {
+          els.wmAutoBtn.disabled = false;
+          els.wmAutoApplyBtn.disabled = false;
+        }
+      }
+
+      function watermarkRect(width, height, settings = watermarkSettings()) {
+        return {
+          x: Math.round(width * settings.x / 100),
+          y: Math.round(height * settings.y / 100),
+          w: Math.max(1, Math.round(width * settings.w / 100)),
+          h: Math.max(1, Math.round(height * settings.h / 100))
+        };
+      }
+
+      function cropBoxFor(width, height, rect) {
+        const distances = [
+          { side: "left", value: rect.x },
+          { side: "right", value: width - rect.x - rect.w },
+          { side: "top", value: rect.y },
+          { side: "bottom", value: height - rect.y - rect.h }
+        ].sort((a, b) => a.value - b.value);
+        const nearest = distances[0].side;
+        if (nearest === "bottom") return { x: 0, y: 0, w: width, h: Math.max(1, rect.y) };
+        if (nearest === "top") return { x: 0, y: Math.min(height - 1, rect.y + rect.h), w: width, h: Math.max(1, height - rect.y - rect.h) };
+        if (nearest === "right") return { x: 0, y: 0, w: Math.max(1, rect.x), h: height };
+        return { x: Math.min(width - 1, rect.x + rect.w), y: 0, w: Math.max(1, width - rect.x - rect.w), h: height };
+      }
+
+      function applyWatermarkEffect(ctx, rect, settings) {
+        const { x, y, w, h } = rect;
+        if (settings.mode === "cover") {
+          ctx.save();
+          ctx.fillStyle = settings.color;
+          ctx.fillRect(x, y, w, h);
+          ctx.restore();
+          return;
+        }
+
+        const temp = document.createElement("canvas");
+        temp.width = w;
+        temp.height = h;
+        const tempCtx = temp.getContext("2d", { willReadFrequently: true });
+        tempCtx.drawImage(ctx.canvas, x, y, w, h, 0, 0, w, h);
+
+        if (settings.mode === "mosaic") {
+          const block = Math.max(4, settings.strength * 2);
+          const smallW = Math.max(1, Math.ceil(w / block));
+          const smallH = Math.max(1, Math.ceil(h / block));
+          const small = document.createElement("canvas");
+          small.width = smallW;
+          small.height = smallH;
+          const smallCtx = small.getContext("2d");
+          smallCtx.imageSmoothingEnabled = true;
+          smallCtx.drawImage(temp, 0, 0, smallW, smallH);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(small, 0, 0, smallW, smallH, x, y, w, h);
+          ctx.restore();
+          return;
+        }
+
+        ctx.save();
+        ctx.filter = `blur(${settings.strength}px)`;
+        ctx.drawImage(temp, x, y);
+        ctx.restore();
+      }
+
+      function drawOverlay(ctx, rect) {
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 171, 243, 0.16)";
+        ctx.strokeStyle = "#ffabf3";
+        ctx.lineWidth = Math.max(2, Math.round(ctx.canvas.width / 360));
+        ctx.setLineDash([12, 8]);
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.restore();
+      }
+
+      function drawWatermarkedFrame(ctx, media, width, height, settings, showOverlay) {
+        const rect = watermarkRect(width, height, settings);
+        ctx.clearRect(0, 0, width, height);
+        if (settings.mode === "crop") {
+          const crop = cropBoxFor(width, height, rect);
+          ctx.drawImage(media, crop.x, crop.y, crop.w, crop.h, 0, 0, width, height);
+          if (showOverlay) drawOverlay(ctx, rect);
+          return;
+        }
+        ctx.drawImage(media, 0, 0, width, height);
+        applyWatermarkEffect(ctx, rect, settings);
+        if (showOverlay) drawOverlay(ctx, rect);
+      }
+
+      function outputCanvasSize(mediaWidth, mediaHeight, settings) {
+        if (settings.mode !== "crop") return { width: mediaWidth, height: mediaHeight, crop: null };
+        const rect = watermarkRect(mediaWidth, mediaHeight, settings);
+        const crop = cropBoxFor(mediaWidth, mediaHeight, rect);
+        return { width: crop.w, height: crop.h, crop };
+      }
+
+      function drawOutputFrame(ctx, media, mediaWidth, mediaHeight, settings, crop) {
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        if (settings.mode === "crop" && crop) {
+          ctx.drawImage(media, crop.x, crop.y, crop.w, crop.h, 0, 0, ctx.canvas.width, ctx.canvas.height);
+          return;
+        }
+        ctx.drawImage(media, 0, 0, mediaWidth, mediaHeight);
+        applyWatermarkEffect(ctx, watermarkRect(mediaWidth, mediaHeight, settings), settings);
+      }
+
+      function loadImage(url) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("图片加载失败"));
+          image.src = url;
+        });
+      }
+
+      function loadVideo(url) {
+        return new Promise((resolve, reject) => {
+          const video = document.createElement("video");
+          video.preload = "auto";
+          video.playsInline = true;
+          video.onloadedmetadata = () => resolve(video);
+          video.onerror = () => reject(new Error("视频加载失败"));
+          video.src = url;
+        });
+      }
+
+      async function setupWatermarkPreview() {
+        const token = ++state.wmPreviewToken;
+        const item = findItem(state.selectedId);
+        syncWatermarkControls();
+        if (!item) {
+          state.wmPreview = null;
+          els.wmStage.innerHTML = '<div class="wm-empty"><span class="material-symbols-outlined">select</span><span>选择媒体文件</span></div>';
+          return;
+        }
+
+        const type = sourceType(item);
+        const url = item.cleanedUrl || item.previewUrl;
+        if (state.wmPreview && state.wmPreview.itemId === item.id && state.wmPreview.url === url) {
+          renderWatermarkPreview();
+          return;
+        }
+        state.wmPreview = null;
+        const canvas = document.createElement("canvas");
+        els.wmStage.innerHTML = "";
+        els.wmStage.appendChild(canvas);
+        attachWatermarkDrag(canvas);
+
+        try {
+          if (type.startsWith("image/")) {
+            const image = await loadImage(url);
+            if (token !== state.wmPreviewToken) return;
+            canvas.width = image.naturalWidth || image.width;
+            canvas.height = image.naturalHeight || image.height;
+            state.wmPreview = { itemId: item.id, url, canvas, media: image, width: canvas.width, height: canvas.height };
+            renderWatermarkPreview();
+          } else if (type.startsWith("video/")) {
+            const video = await loadVideo(url);
+            if (token !== state.wmPreviewToken) return;
+            canvas.width = video.videoWidth || 1280;
+            canvas.height = video.videoHeight || 720;
+            state.wmPreview = { itemId: item.id, url, canvas, media: video, width: canvas.width, height: canvas.height };
+            renderWatermarkPreview();
+          } else {
+            els.wmStage.innerHTML = '<div class="wm-empty"><span class="material-symbols-outlined">draft</span><span>不支持的媒体</span></div>';
+          }
+        } catch (error) {
+          els.wmStage.innerHTML = `<div class="wm-empty"><span class="material-symbols-outlined">error</span><span>${escapeHtml(error.message || error)}</span></div>`;
+        }
+      }
+
+      function renderWatermarkPreview() {
+        const preview = state.wmPreview;
+        if (!preview) return;
+        const ctx = preview.canvas.getContext("2d", { willReadFrequently: true });
+        drawWatermarkedFrame(ctx, preview.media, preview.width, preview.height, watermarkSettings(), true);
+      }
+
+      function attachWatermarkDrag(canvas) {
+        let start = null;
+        const point = (event) => {
+          const box = canvas.getBoundingClientRect();
+          return {
+            x: Math.min(canvas.width, Math.max(0, (event.clientX - box.left) / Math.max(1, box.width) * canvas.width)),
+            y: Math.min(canvas.height, Math.max(0, (event.clientY - box.top) / Math.max(1, box.height) * canvas.height))
+          };
+        };
+        canvas.addEventListener("pointerdown", (event) => {
+          start = point(event);
+          canvas.setPointerCapture(event.pointerId);
+        });
+        canvas.addEventListener("pointermove", (event) => {
+          if (!start) return;
+          const current = point(event);
+          const left = Math.min(start.x, current.x);
+          const top = Math.min(start.y, current.y);
+          const right = Math.max(start.x, current.x);
+          const bottom = Math.max(start.y, current.y);
+          const w = Math.max(5, (right - left) / canvas.width * 100);
+          const h = Math.max(5, (bottom - top) / canvas.height * 100);
+          els.wmPreset.value = "custom";
+          els.wmX.value = Math.round(left / canvas.width * 100);
+          els.wmY.value = Math.round(top / canvas.height * 100);
+          els.wmW.value = Math.round(Math.min(80, w));
+          els.wmH.value = Math.round(Math.min(60, h));
+          syncWatermarkControls();
+          renderWatermarkPreview();
+        });
+        canvas.addEventListener("pointerup", () => { start = null; });
+        canvas.addEventListener("pointercancel", () => { start = null; });
+      }
+
+      function canvasToBlob(canvas, type, quality = 0.92) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("导出失败"));
+          }, type, quality);
+        });
+      }
+
+      function imageMimeFor(item) {
+        const type = sourceType(item);
+        return /^image\/(png|jpeg|webp)$/i.test(type) ? type : "image/png";
+      }
+
+      function extensionForMime(type) {
+        if (type === "image/jpeg") return ".jpg";
+        if (type === "image/webp") return ".webp";
+        if (type === "video/webm") return ".webm";
+        return ".png";
+      }
+
+      async function createCleanImage(item) {
+        const settings = watermarkSettings();
+        const image = await loadImage(item.cleanedUrl || item.previewUrl);
+        const size = outputCanvasSize(image.naturalWidth || image.width, image.naturalHeight || image.height, settings);
+        const canvas = document.createElement("canvas");
+        canvas.width = size.width;
+        canvas.height = size.height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        drawOutputFrame(ctx, image, image.naturalWidth || image.width, image.naturalHeight || image.height, settings, size.crop);
+        const mime = imageMimeFor(item);
+        return canvasToBlob(canvas, mime, 0.92);
+      }
+
+      function recorderMimeType() {
+        const candidates = [
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm"
+        ];
+        return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+      }
+
+      async function createCleanVideo(item) {
+        if (!("MediaRecorder" in window)) {
+          throw new Error("当前浏览器不支持视频导出");
+        }
+        const settings = watermarkSettings();
+        const video = await loadVideo(item.cleanedUrl || item.previewUrl);
+        const mediaWidth = video.videoWidth || 1280;
+        const mediaHeight = video.videoHeight || 720;
+        const size = outputCanvasSize(mediaWidth, mediaHeight, settings);
+        const canvas = document.createElement("canvas");
+        canvas.width = size.width;
+        canvas.height = size.height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const stream = canvas.captureStream(30);
+        const rawStream = video.captureStream ? video.captureStream() : null;
+        if (rawStream) {
+          rawStream.getAudioTracks().forEach((track) => stream.addTrack(track));
+        }
+        const chunks = [];
+        const recorder = new MediaRecorder(stream, recorderMimeType() ? { mimeType: recorderMimeType() } : undefined);
+        recorder.ondataavailable = (event) => {
+          if (event.data && event.data.size) chunks.push(event.data);
+        };
+
+        let stopped = false;
+        const draw = () => {
+          if (stopped) return;
+          drawOutputFrame(ctx, video, mediaWidth, mediaHeight, settings, size.crop);
+          const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 1;
+          const percent = Math.min(99, Math.round(video.currentTime / duration * 100));
+          els.wmStatus.textContent = `VIDEO RENDER ${percent}%`;
+          requestAnimationFrame(draw);
+        };
+
+        const finished = new Promise((resolve, reject) => {
+          recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || "video/webm" }));
+          recorder.onerror = () => reject(recorder.error || new Error("视频录制失败"));
+          video.onended = () => {
+            stopped = true;
+            if (recorder.state !== "inactive") recorder.stop();
+          };
+        });
+
+        recorder.start(500);
+        draw();
+        try {
+          await video.play();
+        } catch {
+          video.muted = true;
+          await video.play();
+        }
+        return finished;
+      }
+
+      async function commitCleanedBlob(item, blob, extension) {
+        if (item.cleanedUrl) URL.revokeObjectURL(item.cleanedUrl);
+        if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
+        item.cleanedBlob = blob;
+        item.cleanedUrl = URL.createObjectURL(blob);
+        item.cleanedName = addNameSuffix(sourceName(item), `_${cleanLabel()}`, extension);
+        item.cleanStatus = "done";
+        item.status = "pending";
+        item.progress = 0;
+        item.originalMd5 = "";
+        item.newMd5 = "";
+        item.changedBlob = null;
+        item.downloadUrl = "";
+        item.outputName = downloadNameFor(item);
+        render();
+        await processItem(item);
+      }
+
+      async function applyWatermarkToSelected() {
+        const item = findItem(state.selectedId);
+        if (!item) {
+          showToast("请先选择媒体文件");
+          return;
+        }
+        els.wmApplyBtn.disabled = true;
+        els.wmStatus.textContent = "WM ENGINE RUNNING";
+        try {
+          if (sourceType(item).startsWith("image/")) {
+            const blob = await createCleanImage(item);
+            await commitCleanedBlob(item, blob, extensionForMime(blob.type));
+          } else if (sourceType(item).startsWith("video/")) {
+            const blob = await createCleanVideo(item);
+            await commitCleanedBlob(item, blob, ".webm");
+          } else {
+            throw new Error("不支持的媒体类型");
+          }
+          els.wmStatus.textContent = "WM CLEAN READY";
+        } catch (error) {
+          els.wmStatus.textContent = `WM ERROR: ${error.message || error}`;
+        } finally {
+          els.wmApplyBtn.disabled = false;
+        }
+      }
+
+      function downloadCleanedSelected() {
+        const item = findItem(state.selectedId);
+        if (!item || !item.cleanedBlob || !item.cleanedUrl) {
+          showToast("暂无去水印文件");
+          return;
+        }
+        const link = document.createElement("a");
+        link.href = item.cleanedUrl;
+        link.download = item.cleanedName || sourceName(item);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      function refreshMetrics() {
+        const done = state.items.filter((item) => item.status === "done").length;
+        els.metricFiles.textContent = String(state.items.length);
+        els.metricDone.textContent = String(done);
+        els.metricBytes.textContent = String(Number(els.saltSize.value || 128));
+      }
+
+      function updateSystemStatus() {
+        if (state.items.some((item) => item.status === "processing")) {
+          els.systemStatus.textContent = "正在处理";
+        } else if (state.items.some((item) => item.status === "error")) {
+          els.systemStatus.textContent = "存在错误";
+        } else if (state.items.some((item) => item.status === "done")) {
+          els.systemStatus.textContent = "处理完成";
+        } else {
+          els.systemStatus.textContent = "引擎待命";
+        }
+      }
+
+      function downloadItem(id) {
+        const item = findItem(id);
+        if (!item || item.status !== "done" || !item.downloadUrl) return;
+        const link = document.createElement("a");
+        link.href = item.downloadUrl;
+        link.download = item.outputName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      function downloadAll() {
+        const ready = state.items.filter((item) => item.status === "done");
+        ready.forEach((item, index) => {
+          setTimeout(() => downloadItem(item.id), index * 220);
+        });
+        if (!ready.length) showToast("暂无可下载文件");
+      }
+
+      async function copyHashes() {
+        const lines = state.items.map((item) => [
+          item.file.name,
+          `Original: ${item.originalMd5 || "-"}`,
+          `New: ${item.newMd5 || "-"}`,
+          `Output: ${item.outputName || "-"}`
+        ].join("\n")).join("\n\n");
+        if (!lines) {
+          showToast("暂无 MD5 数据");
+          return;
+        }
+        await navigator.clipboard.writeText(lines);
+        showToast("MD5 已复制");
+      }
+
+      function clearAll() {
+        state.items.forEach((item) => {
+          URL.revokeObjectURL(item.previewUrl);
+          if (item.cleanedUrl) URL.revokeObjectURL(item.cleanedUrl);
+          if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
+        });
+        state.items = [];
+        state.selectedId = null;
+        render();
+        updateSystemStatus();
+      }
+
+      function selectedItemSummary() {
+        const item = findItem(state.selectedId);
+        if (!item) return "";
+        return [
+          `文件名：${item.outputName || item.file.name}`,
+          `类型：${item.file.type || typeLabel(item.file)}`,
+          `大小：${formatBytes(item.file.size)}`,
+          `原始 MD5：${item.originalMd5 || "-"}`,
+          `新 MD5：${item.newMd5 || "-"}`,
+          `状态：${item.status}`
+        ].join("\n");
+      }
+
+      function fillBriefFromSelected() {
+        const summary = selectedItemSummary();
+        if (!summary) {
+          showToast("请先选择一个媒体文件");
+          return;
+        }
+        const current = els.copyBrief.value.trim();
+        els.copyBrief.value = current ? `${current}\n\n${summary}` : summary;
+      }
+
+      function localCopy() {
+        const item = findItem(state.selectedId);
+        const style = els.aiStyle.value || els.copyMood.value;
+        const platform = els.aiPlatform.value || els.platform.value;
+        const points = els.sellingPoints.value.trim() || "高清画面、内容完整、适合发布";
+        const brief = els.copyBrief.value.trim();
+        const mediaName = item?.outputName || "这条内容";
+        const mediaKind = item?.file.type.startsWith("video/") ? "视频" : item?.file.type.startsWith("image/") ? "图片" : "媒体";
+        const hashLine = item?.newMd5 ? `新文件 MD5：${item.newMd5}` : "新文件 MD5：已完成改写";
+        const baseTags = points.split(/[，,、\s]+/).filter(Boolean).slice(0, 5);
+        const tags = Array.from(new Set([platform, mediaKind, ...baseTags])).map((tag) => `#${tag.replace(/^#/, "")}`).join(" ");
+
+        const hooks = {
+          "短视频爆款": `别划走，这条${mediaKind}已经准备好直接上架。`,
+          "专业介绍": `本次素材完成 MD5 改写，可用于新的发布批次。`,
+          "小红书种草": `今天这份素材真的很适合拿来做一条干净利落的种草内容。`,
+          "直播口播": `家人们看这里，这条素材已经处理好，可以直接配合今天的节奏发布。`,
+          "简洁标题": `素材已更新：${mediaName}`
+        };
+
+        if (style === "简洁标题") {
+          return [
+            `标题 1：${mediaName}｜${points.split(/[，,、]/)[0] || "全新发布"}`,
+            `标题 2：${platform}素材更新，画面和节奏都到位`,
+            `标题 3：${mediaKind}改写完成，新一轮发布准备就绪`,
+            "",
+            tags
+          ].join("\n");
+        }
+
+        const body = [
+          hooks[style] || hooks["短视频爆款"],
+          `核心亮点：${points}`,
+          brief ? `补充信息：${brief}` : `适合场景：新品发布、内容复投、活动预热、素材归档。`,
+          hashLine
+        ];
+
+        const ending = style === "直播口播"
+          ? "想要同款效果，直接把素材节奏拉满，评论区见。"
+          : style === "专业介绍"
+            ? "建议搭配明确标题、封面和平台标签同步发布，提升素材识别度。"
+            : "现在发布，正好把第一眼注意力抓住。";
+
+        return [
+          `【标题】${mediaName} 已完成新版本处理`,
+          "",
+          `【正文】`,
+          ...body,
+          ending,
+          "",
+          `【口播】`,
+          `${hooks[style] || hooks["短视频爆款"]}这次重点是${points}，处理后的文件已经生成新的 MD5，可以作为新素材进入发布流程。`,
+          "",
+          `【标签】`,
+          tags
+        ].join("\n");
+      }
+
+      function buildPrompt() {
+        const itemSummary = selectedItemSummary() || "未选择具体文件";
+        return [
+          "你是短视频运营文案助手，请用中文生成可直接发布的文案。",
+          `平台：${els.aiPlatform.value}`,
+          `风格：${els.aiStyle.value}`,
+          `卖点关键词：${els.sellingPoints.value.trim() || "未填写"}`,
+          `补充信息：${els.copyBrief.value.trim() || "未填写"}`,
+          "媒体信息：",
+          itemSummary,
+          "输出格式：标题、正文、口播、标签。"
+        ].join("\n");
+      }
+
+      const MODEL_PRESETS = {
+        openai: {
+          baseUrl: "https://api.openai.com",
+          path: "/v1/chat/completions",
+          model: "gpt-4.1-mini"
+        },
+        deepseek: {
+          baseUrl: "https://api.deepseek.com",
+          path: "/v1/chat/completions",
+          model: "deepseek-chat"
+        },
+        custom: {
+          baseUrl: "",
+          path: "/v1/chat/completions",
+          model: ""
+        }
+      };
+
+      function modelConfig() {
+        const baseUrl = els.apiBaseUrl.value.trim().replace(/\/+$/, "");
+        const path = (els.apiPath.value.trim() || "/v1/chat/completions").replace(/^([^/])/, "/$1");
+        return {
+          provider: state.modelProvider,
+          baseUrl,
+          path,
+          url: `${baseUrl}${path}`,
+          model: els.apiModel.value.trim(),
+          temperature: Math.max(0, Math.min(2, Number(els.apiTemperature.value || 0.8))),
+          key: els.apiKey.value.trim(),
+          systemPrompt: els.systemPrompt.value.trim() || "你是中文文案助手。"
+        };
+      }
+
+      function applyModelPreset(provider) {
+        const preset = MODEL_PRESETS[provider] || MODEL_PRESETS.custom;
+        state.modelProvider = provider;
+        if (provider !== "custom" || !els.apiBaseUrl.value.trim()) {
+          els.apiBaseUrl.value = preset.baseUrl;
+          els.apiPath.value = preset.path;
+          els.apiModel.value = preset.model;
+        }
+        els.modelPresets.querySelectorAll("button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.provider === provider);
+        });
+      }
+
+      function saveModelConfig() {
+        const config = modelConfig();
+        localStorage.setItem("md5-studio-model-config", JSON.stringify(config));
+        showToast("大模型配置已保存");
+      }
+
+      function loadModelConfig(silent = false) {
+        const raw = localStorage.getItem("md5-studio-model-config");
+        if (!raw) {
+          applyModelPreset("openai");
+          if (!silent) showToast("已载入默认配置");
+          return;
+        }
+        try {
+          const config = JSON.parse(raw);
+          state.modelProvider = config.provider || "custom";
+          els.apiBaseUrl.value = config.baseUrl || "";
+          els.apiPath.value = config.path || "/v1/chat/completions";
+          els.apiModel.value = config.model || "";
+          els.apiTemperature.value = config.temperature ?? 0.8;
+          els.apiKey.value = config.key || "";
+          els.systemPrompt.value = config.systemPrompt || els.systemPrompt.value;
+          els.modelPresets.querySelectorAll("button").forEach((button) => {
+            button.classList.toggle("active", button.dataset.provider === state.modelProvider);
+          });
+          if (!silent) showToast("大模型配置已读取");
+        } catch {
+          if (!silent) showToast("配置读取失败");
+        }
+      }
+
+      async function requestLargeModel(messages) {
+        const config = modelConfig();
+        if (!config.baseUrl || !config.model) {
+          throw new Error("大模型配置不完整");
+        }
+        const headers = { "Content-Type": "application/json" };
+        if (config.key) {
+          headers.Authorization = `Bearer ${config.key}`;
+        }
+        const response = await fetch(config.url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model: config.model,
+            temperature: config.temperature,
+            messages
+          })
+        });
+        if (!response.ok) {
+          const text = await response.text();
+          throw new Error(text.slice(0, 220) || `HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content
+          || data.output_text
+          || data.output?.[0]?.content?.[0]?.text
+          || JSON.stringify(data, null, 2);
+      }
+
+      async function callAiApi() {
+        const config = modelConfig();
+        return requestLargeModel([
+          { role: "system", content: config.systemPrompt },
+          { role: "user", content: buildPrompt() }
+        ]);
+      }
+
+      async function testModelConnection() {
+        els.testModelBtn.disabled = true;
+        els.copyStatus.textContent = "MODEL TEST RUNNING";
+        try {
+          const config = modelConfig();
+          const text = await requestLargeModel([
+            { role: "system", content: config.systemPrompt },
+            { role: "user", content: "请只回复：OK" }
+          ]);
+          els.copyStatus.textContent = `MODEL TEST OK: ${text.slice(0, 80)}`;
+        } catch (error) {
+          els.copyStatus.textContent = `MODEL TEST ERROR: ${error.message || error}`;
+        } finally {
+          els.testModelBtn.disabled = false;
+        }
+      }
+
+      async function generateCopy() {
+        const selected = findItem(state.selectedId);
+        if (!selected) {
+          showToast("请先选择媒体文件");
+          return;
+        }
+        els.copyStatus.textContent = els.useApi.checked ? "AI REQUEST RUNNING" : "LOCAL COPY ENGINE RUNNING";
+        els.generateCopyBtn.disabled = true;
+        try {
+          const text = els.useApi.checked ? await callAiApi() : localCopy();
+          els.copyOutput.textContent = text;
+          els.copyStatus.textContent = els.useApi.checked ? "AI COPY READY" : "LOCAL COPY READY";
+        } catch (error) {
+          els.copyOutput.textContent = localCopy();
+          els.copyStatus.textContent = `API FALLBACK: ${error.message || error}`;
+        } finally {
+          els.generateCopyBtn.disabled = false;
+        }
+      }
+
+      async function copyText() {
+        const text = els.copyOutput.textContent.trim();
+        if (!text) {
+          showToast("暂无文案");
+          return;
+        }
+        await navigator.clipboard.writeText(text);
+        showToast("文案已复制");
+      }
+
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 2200);
+      }
+
+      els.pickBtn.addEventListener("click", () => els.fileInput.click());
+      els.sidePickBtn.addEventListener("click", () => els.fileInput.click());
+      els.fileInput.addEventListener("change", (event) => {
+        addFiles(event.target.files);
+        event.target.value = "";
+      });
+      els.processAllBtn.addEventListener("click", processAll);
+      els.downloadAllBtn.addEventListener("click", downloadAll);
+      els.copyHashesBtn.addEventListener("click", copyHashes);
+      els.clearBtn.addEventListener("click", clearAll);
+      els.saltSize.addEventListener("change", refreshMetrics);
+      [els.wmX, els.wmY, els.wmW, els.wmH, els.wmStrength, els.wmMode, els.wmColor].forEach((control) => {
+        control.addEventListener("input", () => {
+          els.wmPreset.value = "custom";
+          syncWatermarkControls();
+          renderWatermarkPreview();
+        });
+      });
+      [els.wmDetectRange, els.wmSensitivity].forEach((control) => {
+        control.addEventListener("input", syncWatermarkControls);
+      });
+      els.wmPreset.addEventListener("change", () => applyWatermarkPreset(els.wmPreset.value));
+      els.wmAutoBtn.addEventListener("click", () => autoDetectWatermark());
+      els.wmAutoApplyBtn.addEventListener("click", () => autoDetectWatermark({ applyAfter: true }));
+      els.wmResetBtn.addEventListener("click", () => applyWatermarkPreset("bottom-right"));
+      els.wmApplyBtn.addEventListener("click", applyWatermarkToSelected);
+      els.wmDownloadBtn.addEventListener("click", downloadCleanedSelected);
+      els.fillFromSelectedBtn.addEventListener("click", fillBriefFromSelected);
+      els.generateCopyBtn.addEventListener("click", generateCopy);
+      els.copyTextBtn.addEventListener("click", copyText);
+      els.modelPresets.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => applyModelPreset(button.dataset.provider));
+      });
+      els.saveModelConfigBtn.addEventListener("click", saveModelConfig);
+      els.loadModelConfigBtn.addEventListener("click", loadModelConfig);
+      els.testModelBtn.addEventListener("click", testModelConnection);
+      els.copyMood.addEventListener("change", () => { els.aiStyle.value = els.copyMood.value; });
+      els.platform.addEventListener("change", () => { els.aiPlatform.value = els.platform.value; });
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        els.dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          els.dropZone.classList.add("dragging");
+        });
+      });
+      ["dragleave", "drop"].forEach((eventName) => {
+        els.dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          els.dropZone.classList.remove("dragging");
+        });
+      });
+      els.dropZone.addEventListener("drop", (event) => {
+        addFiles(event.dataTransfer.files);
+      });
+
+      loadModelConfig(true);
+      syncWatermarkControls();
+      render();
+      updateSystemStatus();
+    })();
+  </script>
+</body>
+</html>
